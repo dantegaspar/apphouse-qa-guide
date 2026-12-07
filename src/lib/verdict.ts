@@ -298,6 +298,9 @@ const sevOf = (i: IssueRow): Severity =>
   i.severity && i.severity in SEVERITIES ? (i.severity as Severity) : LEGACY_SEVERITY[i.severity] ?? (i.blocking ? "alto" : "medio");
 
 /** Veredicto de una ronda de encuestas (por omisión, la que está a la vista en el panel). */
+/** Campos con el número de un pedido rechazado, cancelado o dejado sin responder a propósito (guion de pedidos). */
+const INTENTIONAL_FOLIO_FIELDS = ["rejectedFolio", "cancelledFolio", "folio"];
+
 export function computeVerdict(round = viewRoundId()): Verdict {
   const T = THRESHOLDS;
   // Solo la ronda de encuestas a la vista en el panel.
@@ -593,21 +596,23 @@ export function computeVerdict(round = viewRoundId()): Verdict {
       };
     });
 
-  // ---- Criterio 1: Hoja de pedidos (E07) de los establecimientos. Entregado = completado de punta a punta.
-  // Solo se descuentan los rechazados y cancelados A PROPÓSITO: los folios que el establecimiento anotó en
-  // E08 (rechazado y cancelado) y E09 (sin responder). Un rechazado o cancelado con otro folio cuenta como
-  // pedido no completado. Si el establecimiento no anotó folios en E08/E09, se descuentan todos (como antes).
+  // ---- Criterio 1: conteo de pedidos de los establecimientos. Entregado = completado de punta a punta.
+  // Solo se descuentan los rechazados y cancelados A PROPÓSITO: los folios que el establecimiento anotó al
+  // rechazar, cancelar y dejar sin responder. Un rechazado o cancelado con otro folio cuenta como pedido no
+  // completado. Si el establecimiento no anotó esos folios, se descuentan todos (como antes).
+  // Se buscan por CAMPO y no por número de actividad: los manuales cambiaron de numeración (hasta el 7-dic:
+  // conteo en E07, rechazo/cancelación en E08 y sin responder en E09; desde el 8-dic: conteo en E08, rechazo
+  // en E09, cancelación en E10 y sin responder en E11).
   const estRunIds = new Set(validRuns.filter((r) => r.guide_id.startsWith("establecimiento")).map((r) => r.id));
   const normFolio = (v: unknown) => String(v ?? "").split("·")[0].replace(/\s+/g, "").toLowerCase();
   const intentionalFolios = new Map<string, Set<string>>();
   for (const a of acts) {
-    if (!estRunIds.has(a.run_id) || (a.activity_id !== "E08" && a.activity_id !== "E09")) continue;
+    if (!estRunIds.has(a.run_id)) continue;
     const f = parseRec(a.fields);
+    const found = INTENTIONAL_FOLIO_FIELDS.map((k) => normFolio(f[k])).filter(Boolean);
+    if (!found.length) continue;
     const set = intentionalFolios.get(a.run_id) ?? new Set<string>();
-    for (const k of ["rejectedFolio", "cancelledFolio", "folio"]) {
-      const n = normFolio(f[k]);
-      if (n) set.add(n);
-    }
+    for (const n of found) set.add(n);
     intentionalFolios.set(a.run_id, set);
   }
   let oTotal = 0, oDone = 0, oIntentional = 0;
@@ -617,8 +622,8 @@ export function computeVerdict(round = viewRoundId()): Verdict {
   for (const a of acts) {
     if (!estRunIds.has(a.run_id)) continue;
     const f = parseRec(a.fields);
-    // Conteo (desde 24-nov): entregados + no entregados por falla (sin E08/E09) y por qué fallaron.
-    if (a.activity_id === "E07" && String(f.ordersDelivered ?? "").trim() !== "") {
+    // Conteo (desde 24-nov): entregados + no entregados por falla (sin los de a propósito) y por qué fallaron.
+    if (String(f.ordersDelivered ?? "").trim() !== "") {
       const d = Math.max(0, Math.floor(Number(f.ordersDelivered) || 0));
       // Pedidos fallados que el dictamen con Claude clasificó como ajenos al desarrollo (servidor, logística, tester).
       const x = Math.max(0, Math.floor(Number(f.ordersFailed) || 0) - (orderAjenos[a.run_id] ?? 0));
@@ -627,7 +632,7 @@ export function computeVerdict(round = viewRoundId()): Verdict {
       oIntentional += intentionalFolios.get(a.run_id)?.size ?? 0;
       const why = String(f.failedDetail ?? "").trim();
       if (x) failures.push({ runId: a.run_id, tester: runById.get(a.run_id)?.name ?? "", count: x, why });
-    } else if (a.activity_id === "E07") {
+    } else if (f.orderSheet !== undefined) {
       let rows: OrderRow[] = [];
       try {
         rows = typeof f.orderSheet === "string" ? JSON.parse(f.orderSheet) : Array.isArray(f.orderSheet) ? (f.orderSheet as OrderRow[]) : [];
@@ -647,7 +652,7 @@ export function computeVerdict(round = viewRoundId()): Verdict {
         if (o.status === "Entregado") oDone++;
       }
     }
-    if (a.activity_id === "E10" || a.activity_id === "E11") {
+    if (String(f.assignMinutes ?? "").trim() !== "") {
       const m = Number(f.assignMinutes);
       if (Number.isFinite(m) && m >= 0) assignMins.push(m);
     }
@@ -664,8 +669,8 @@ export function computeVerdict(round = viewRoundId()): Verdict {
       id: "punta_a_punta",
       label: "Pedidos completados de punta a punta",
       measured: oTotal
-        ? `${oDone} de ${oTotal} pedidos entregados (${pct(e2e)}) según el conteo de E07; ${oIntentional} rechazados o cancelados a propósito (E08 y E09) no cuentan`
-        : "sin pedidos anotados en E07",
+        ? `${oDone} de ${oTotal} pedidos entregados (${pct(e2e)}) según el conteo de los establecimientos; ${oIntentional} rechazados, cancelados o sin responder a propósito no cuentan`
+        : "sin pedidos anotados por los establecimientos",
       threshold: `≥ ${pct(T.endToEnd)}`,
       pass: e2e !== null && e2e >= T.endToEnd,
       basis: "Plan de pruebas, criterio 1 (crítico): pedidos completados por usuarios reales.",
@@ -682,7 +687,7 @@ export function computeVerdict(round = viewRoundId()): Verdict {
       id: "actividades",
       label: "Actividades que cumplen",
       measured: `${executedActs.length - actFail.length} de ${executedActs.length} actividades con datos${actFail.length ? `; no cumplen: ${actFail.map((a) => `${a.id} ${pct(a.okRate)}`).join(", ")}` : ""}${
-        assignMed !== null ? ` · asignación de repartidor (E10): mediana ${Math.round(assignMed * 10) / 10} min` : ""
+        assignMed !== null ? ` · asignación de repartidor: mediana ${Math.round(assignMed * 10) / 10} min` : ""
       }`,
       threshold: `todas: ≥ ${pct(T.activityOk)} «Todo salió bien» y sin hallazgos críticos`,
       pass: executedActs.length > 0 && actFail.length === 0,

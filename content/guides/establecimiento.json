@@ -1,18 +1,18 @@
 {
   "id": "establecimiento",
-  "version": "5.2.0",
+  "version": "6.0.0",
   "role": "Establecimiento",
   "title": "Manual del Establecimiento",
   "subtitle": "Guía de prueba del panel web de tu sucursal",
-  "summary": "Cada actividad es una pantalla del panel: haz los pasos, revisa «Comprueba» y guarda. No necesitas experiencia previa ni tomar capturas: la grabación de pantalla guarda todo. Ningún cobro es real.",
-  "source": "Manual_Establecimiento-5.pdf (panel web, 10 actividades, 32 páginas)",
+  "summary": "Hoy eres el gerente de una sucursal: recibes, confirmas y preparas pedidos; el sistema asigna solo a los repartidores. No te evaluamos a ti: si algo es confuso o falla, anótalo; eso buscamos. Ningún cobro es real.",
+  "source": "Manual_Establecimiento_Panel_Web_08dic.pdf (15 actividades, 17 páginas) · Plan de pruebas PP-APPHOUSE-UAT-002 · Matriz MT-APPHOUSE-UAT-002",
   "notice": "Haz la prueba desde el programa de internet (Chrome, Safari o Edge). No uses la app «AppHouse Establecimientos» instalada en el iPad.",
   "glossary": "**Toca** = tocar con el dedo o hacer clic · **Escribe** = escribir letras o números · **Toma una captura** = foto de la pantalla · **El grupo** = el grupo de WhatsApp de la prueba.",
   "mobileGuideId": "establecimiento-app",
   "layout": "desktop",
-  "sequentialUntil": "E04-D",
+  "sequentialUntil": "E05",
   "reportExample": "Ej. Toqué Confirmar pedido y el pedido no cambió de estado.",
-  "orderExample": "Ej. 261124-0004",
+  "orderExample": "Ej. 261208-0004",
   "tester": {
     "fields": [
       {
@@ -56,12 +56,11 @@
       {
         "title": "Cómo va la prueba",
         "items": [
-          "Cada actividad es **una pantalla del panel**: arriba ves para qué sirve y dónde está; a un lado la captura con números y al otro los pasos. Al final, en la misma página, marcas **Comprueba**, anotas lo que se pida, dices qué tan fácil fue (1 a 7) y guardas.",
-          "Primero preparas tu sucursal (E01 a E04-D). Al terminar, manda al grupo de WhatsApp: **Sucursal (nombre de tu sucursal) lista**. Es el único mensaje que mandas en toda la prueba.",
-          "Tu sucursal se abre sola con el horario que pusiste en E02 (E05).",
-          "Después llegan los pedidos de los clientes: E06, E07 y E10 con cada uno.",
-          "Con 3 pedidos que tú elijas: rechaza uno, confirma y luego cancela otro, y deja uno sin responder (E08 y E09). Los demás, atiéndelos normal.",
-          "Al final, cuando Mesa de control dé por terminada la prueba, contesta la encuesta (4 preguntas) y toca **Enviar encuesta y terminar**."
+          "**Bloque 1 · Preparación (1:30 a 2:00 p.m.):** E01 a E05, en orden. Al terminar E05 manda al grupo de WhatsApp: **Sucursal (nombre) lista**. Es el único mensaje que mandas en toda la prueba.",
+          "**Bloque 2 · Operación con pedidos (2:00 a 4:15 p.m.):** tu sucursal abre sola (E06) y llegan los pedidos. Sigue tu **guion de pedidos** (botón **Datos**): cada pedido, según el orden en que llega, va a una actividad (E07 a E13).",
+          "**Bloque 3 · Herramientas nuevas (4:15 a 4:45 p.m.):** E14 (buscar pedidos) y E15 (AppHouse AI).",
+          "**Cierre (4:45 a 5:00 p.m.):** revisa que cada actividad tenga resultado, contesta la encuesta y toca **Enviar encuesta y terminar**.",
+          "Si se acaba el tiempo de un bloque, marca el resultado como esté y sigue con el siguiente."
         ]
       }
     ],
@@ -88,143 +87,130 @@
       }
     ],
     "rules": [
-      "Ningún cobro es real. Todos los pagos son de prueba.",
-      "Rechazar, cancelar o dejar sin responder pedidos en E08 y E09 no es un error: es parte de la prueba.",
-      "No tienes que tomar capturas: la grabación de pantalla guarda todo. Adjunta una solo si reportas una falla.",
-      "No necesitas esperar mensajes del grupo para avanzar: la guía te dice qué sigue.",
-      "Si algo no pasa como dice **Debe pasar**, toca **Tuve un problema** y escribe qué pasó."
+      "Ningún cobro es real.",
+      "Rechazar, cancelar o no responder un pedido es parte de la prueba (E09, E10 y E11).",
+      "Los repartidores son personas reales en la calle: no los apures.",
+      "Solo mandas un mensaje al grupo: «Sucursal (nombre) lista».",
+      "Nunca toques **Crear pedido · Cerrar ahora · Asignar · Reasignar · Quitar asignación · Autorizar entrega sin código · Cambiar a reparto por fuera**.",
+      "Si algo no pasa como dice **Debe pasar**, toca **Tuve un problema** y escribe qué pasó y, si aplica, el número del pedido."
     ]
   },
   "reference": {
     "title": "Datos para tu sucursal",
-    "intro": "Hoja de consulta: no necesitas memorizarla. Tu sucursal empieza sin nada creado: vas a crear 1 categoría (Pizzas), 2 pizzas y 3 grupos: 1 de variantes y 2 de complementos.",
+    "intro": "Hoja de consulta: no necesitas memorizarla. Aquí están tu guion de pedidos, el menú de la prueba y el horario del día.",
     "tables": [
       {
-        "title": "Categoría y productos (E04-A)",
+        "title": "Tu guion de pedidos",
+        "columns": [
+          "Pedido",
+          "Qué haces",
+          "Actividad"
+        ],
+        "rows": [
+          [
+            "1.º y 2.º",
+            "Confirmar (10 min) → esperar 5 min → Marcar listo",
+            "E07 · E08"
+          ],
+          [
+            "3.º",
+            "Rechazar con motivo",
+            "E09"
+          ],
+          [
+            "4.º",
+            "Confirmar y luego cancelar",
+            "E10"
+          ],
+          [
+            "5.º",
+            "No tocar",
+            "E11"
+          ],
+          [
+            "6.º",
+            "Confirmar y NO marcar listo hasta el aviso",
+            "E12"
+          ],
+          [
+            "7.º",
+            "Confirmar con AppHouse AI",
+            "E13"
+          ],
+          [
+            "8.º en adelante",
+            "Igual que el 1.º",
+            "E07 · E08"
+          ]
+        ],
+        "note": "Cuenta los pedidos en el orden en que llegan y haz lo que dice su renglón. Si el cliente cancela antes, repite esa acción con el siguiente. Si es de otra sucursal, no lo toques ni lo cuentes. Nunca toques **Crear pedido · Cerrar ahora · Asignar · Reasignar · Quitar asignación · Autorizar entrega sin código · Cambiar a reparto por fuera**.",
+        "activities": [
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14"
+        ]
+      },
+      {
+        "title": "Menú de la prueba",
         "columns": [
           "Categoría",
-          "Producto",
-          "Precio",
-          "Variante (tamaño y precio)",
-          "Complemento (extras)"
+          "Producto y precio",
+          "Opciones"
         ],
         "rows": [
           [
-            "Pizzas",
-            "Pizza Hawaiana",
-            "$120",
-            "Tamaño de pizza",
-            "Extras pizza Hawaiana"
+            "Tradicionales",
+            "Hawaiana $120 · Pepperoni $120",
+            "Tamaño: Chica, Mediana +$40, Grande +$70, King +$100 · Extra: Queso en la orilla +$20"
           ],
           [
-            "Pizzas",
-            "Pizza Pepperoni",
-            "$110",
-            "Tamaño de pizza",
-            "Queso extra pizza"
+            "Especiales",
+            "Al pastor $140 · Árabe $140",
+            "Los mismos tamaños y extra"
+          ],
+          [
+            "Postres · Bebidas",
+            "Pay de limón $60 · Agua natural $50",
+            "Agua: Horchata, Jamaica o Limón · 1 litro +$15"
           ]
         ],
+        "note": "El menú ya viene cargado: solo lo revisas. Promoción que creas en E04: «Al pastor 15 %», solo sobre el producto base.",
         "activities": [
-          "E04-A"
+          "E04"
         ]
       },
       {
-        "title": "Grupos de variantes y complementos (E04-A)",
+        "title": "Tu día",
         "columns": [
-          "Grupo",
-          "Tipo",
-          "Cuántas elige el cliente",
-          "Opciones y lo que suman"
+          "Bloque",
+          "Horario",
+          "Actividades"
         ],
         "rows": [
           [
-            "Tamaño de pizza",
-            "Variante",
-            "Una, obligatoria",
-            "Chica +$0 · Mediana +$30 · Grande +$60"
+            "1 · Preparación",
+            "1:30 a 2:00 p.m.",
+            "E01 a E05"
           ],
           [
-            "Extras pizza Hawaiana",
-            "Complemento",
-            "Las que quiera (opcional)",
-            "Queso extra +$20 · Orilla rellena +$30"
+            "2 · Operación con pedidos",
+            "2:00 a 4:15 p.m.",
+            "E06 a E13"
           ],
           [
-            "Queso extra pizza",
-            "Complemento",
-            "Las que quiera (opcional)",
-            "Queso extra +$20"
-          ]
-        ],
-        "note": "Cómo leer las tablas: el precio del producto es el de la Chica. La variante es el tamaño con su precio: va en Variaciones. Los extras van en Complementos. Con los tamaños quedan: Hawaiana $120 · $150 · $180 y Pepperoni $110 · $140 · $170.",
-        "activities": [
-          "E04-A"
-        ]
-      },
-      {
-        "title": "Datos de prueba",
-        "columns": [
-          "Dato",
-          "Valor"
-        ],
-        "rows": [
-          [
-            "Horario de la prueba",
-            "Hoy (el día de la prueba), de 2:00 p.m. a 5:00 p.m. (E02)."
+            "3 · Herramientas nuevas",
+            "4:15 a 4:45 p.m.",
+            "E14 y E15"
           ],
           [
-            "Repartidor de ejemplo",
-            "Juan Pérez López · juan.perez@example.com · 5512345678. Es ficticio: solo se da de alta, no participa después (E03)."
-          ],
-          [
-            "Promoción",
-            "Pizza Hawaiana 20 % · Precio rebajado en el menú · Porcentaje 20 · Solo el producto base · Unos productos: Pizza Hawaiana de PIZZAS · sin fechas · Activa y con banner (Parte B)."
-          ],
-          [
-            "Envío",
-            "Tarifa base $25 · 1 km incluido · $10 por kilómetro adicional · radio 3 km · envío gratis vacío («No aplica») → $25 / $35 / $45 (Parte C)."
-          ],
-          [
-            "Plazo para confirmar",
-            "5 minutos (Parte D)."
-          ],
-          [
-            "Pago con tarjeta",
-            "«Aceptar pago con tarjeta en tu app» marcado (Parte D). Solo revísalo."
-          ],
-          [
-            "Topes",
-            "Pedido máximo $1,000.00 · máximo en efectivo $700.00. Los deja listos Mesa de control: solo revísalos (Parte D)."
-          ],
-          [
-            "Conteo de pedidos",
-            "Conteo de pedidos (E07): al terminar la ronda escribe cuántos se entregaron y cuántos no se entregaron por una falla (sin contar los de E08 y E09). De cada uno que falló: folio y por qué falló. Ejemplo: 261124-0007: no se le asignó repartidor."
-          ]
-        ],
-        "rowActivities": [
-          [
-            "E02"
-          ],
-          [
-            "E03"
-          ],
-          [
-            "E04-B"
-          ],
-          [
-            "E04-C"
-          ],
-          [
-            "E04-D"
-          ],
-          [
-            "E04-D"
-          ],
-          [
-            "E04-D"
-          ],
-          [
-            "E07"
+            "4 · Cierre",
+            "4:45 a 5:00 p.m.",
+            "Revisa tus resultados y contesta la encuesta"
           ]
         ]
       }
@@ -233,883 +219,1125 @@
   "troubleshooting": [
     [
       "Llegan pedidos sin sonido.",
-      "Mira arriba: si ves **Activar sonido** o la barra de avisos, tócala y quita el modo silencio."
+      "Mira arriba: si ves **Activar avisos y sonido**, tócalo y quita el modo silencio."
     ],
     [
-      "La lista de **Pedidos** se corta a la derecha.",
-      "Desliza la lista o toca el número de folio."
+      "Un aviso tapa los botones del pedido.",
+      "Toca la **X** del aviso o espera unos segundos. Ten cuidado de no tocar **Crear pedido**."
     ],
     [
-      "Tocaste **Ocultar aquí** o **Quitar tarifas** por error.",
-      "Toca **Mostrar aquí** o escribe otra vez las tarifas y guarda. Repórtalo con **Reportar falla**."
+      "El teclado tapa el botón **Rechazar el pedido**.",
+      "Oculta el teclado con la flecha del teclado y toca el botón."
     ],
     [
       "Se cortó el internet.",
-      "Reconecta, actualiza la página (**Mac:** ⌘ Cmd + R · **Windows:** Ctrl + R o F5) y vuelve a activar el sonido."
+      "Reconecta y actualiza la página (**Mac:** ⌘ Cmd + R · **Windows:** Ctrl + R o F5)."
     ],
     [
-      "No hay repartidores libres.",
-      "Si un pedido pasa más de 3 minutos en **En cola**, toca **Tuve un problema** en E10 y escribe el folio."
+      "Un pedido pasa más de 3 minutos **En cola** sin repartidor.",
+      "Toca **Tuve un problema** en E08 y escribe el número del pedido. No toques **Asignar**."
     ],
     [
-      "Un pedido con tarjeta rechazado dice **$0 · reembolsado**.",
+      "AppHouse AI confirma con 50 minutos de preparación o dice que no está disponible.",
+      "Es normal en esta versión. Si no está disponible, marca **No pude hacerla** en E13 o E15."
+    ],
+    [
+      "Un pedido con tarjeta rechazado dice **reembolsado**.",
       "Es normal: el sistema devolvió el pago al cliente."
     ],
     [
       "Algo no pasa como dice la guía.",
-      "Toma una captura o un video corto (15 a 30 segundos). Toca **Tuve un problema** en ese paso, o **Reportar falla**: escribe qué estabas haciendo, qué pasó y el folio del pedido si aplica, y adjunta la captura."
+      "Toma una captura o un video corto. Toca **Tuve un problema** en ese paso, o **Reportar falla**: escribe qué estabas haciendo, qué pasó y el número del pedido si aplica."
     ]
   ],
   "activities": [
     {
       "id": "E01",
       "title": "Entra al panel",
-      "priority": "alta",
+      "priority": "critica",
       "quality": "Seguridad",
-      "estMin": 3,
-      "when": "Al llegar.",
+      "estMin": 5,
+      "when": "Bloque 1 · Preparación (13:30 a 14:00).",
       "where": "Chrome, Safari o Edge › https://logistica-establecimientos.tupide.mx",
+      "goal": "Que solo entres con tus datos, que la contraseña temporal te obligue a cambiarla y que te avisen con sonido.",
       "steps": [
         {
           "id": "1",
-          "text": "En la barra de direcciones (no en el buscador de Google) escribe **https://logistica-establecimientos.tupide.mx**.",
-          "screen": "Entrada al panel y pantalla Inicio"
+          "text": "Abre Chrome y entra a **https://logistica-establecimientos.tupide.mx** (escríbela en la barra de direcciones, no en el buscador de Google).",
+          "screen": "Iniciar sesión",
+          "check": "Sale la pantalla **Iniciar sesión** con **Correo electrónico** y **Contraseña**."
         },
         {
           "id": "2",
-          "text": "Escribe tu **correo** y tu **contraseña** y toca **Ingresar →**.",
-          "screen": "Entrada al panel y pantalla Inicio",
-          "check": "La pantalla se queda fija mientras escribes (en iPad no tiembla)."
+          "text": "Toca la casilla **Correo electrónico** y escribe el correo con el que te dieron de alta.",
+          "screen": "Iniciar sesión"
         },
         {
           "id": "3",
-          "text": "**Si te pide una contraseña nueva:** primero toca **Pedidos** y luego crea tu clave nueva.",
-          "screen": "Entrada al panel y pantalla Inicio",
-          "check": "No te deja abrir Pedidos hasta que cambias la clave.",
-          "conditional": true
+          "text": "Toca la casilla **Contraseña** y escribe, a propósito, una contraseña equivocada (por ejemplo, **12345**). Toca **Ingresar** una sola vez.",
+          "screen": "Iniciar sesión",
+          "check": "No te deja entrar y te dice por qué. La pantalla no se mueve ni tiembla mientras escribes."
         },
         {
           "id": "4",
-          "text": "**Si sale «Para operar, el panel necesita avisarte»:** toca **Activar avisos y sonido** y luego **Permitir**. Si arriba sale la barra amarilla «Los avisos están bloqueados», sigue lo que dice en **Cómo activarlos**.",
-          "screen": "Entrada al panel y pantalla Inicio",
-          "conditional": true
+          "text": "Borra la contraseña, escribe la correcta y toca **Ingresar**.",
+          "screen": "Iniciar sesión",
+          "check": "Entras a el panel. Si te pide una contraseña nueva, no te deja abrir Pedidos hasta que la cambies."
         },
         {
           "id": "5",
-          "text": "Revisa **Inicio**: arriba **(2)** debe decir el nombre de tu sucursal; si dice otra, tócala y elige la tuya. El menú izquierdo **(1)** te lleva a cada sección.",
-          "screen": "Entrada al panel y pantalla Inicio",
-          "image": "/guides/establecimiento/w2-e01-inicio.jpg",
-          "caption": "1 = menú izquierdo · 2 = tu sucursal · 3 = estado de la sucursal · 4 = campana de avisos · 5 = no tocar.",
-          "check": "Ves Inicio de tu sucursal, con el estado **(3)** y la campana de avisos **(4)** arriba.",
-          "warning": "No toques los botones de **Acciones rápidas (5)**."
-        }
-      ],
-      "expected": [
-        "Entré y vi la pantalla Inicio de mi sucursal.",
-        "La pantalla se quedó fija mientras escribía.",
-        {
-          "text": "Si mi contraseña era temporal, el panel me pidió cambiarla antes de abrir otra sección.",
+          "text": "**Si te pide una contraseña nueva:** escríbela dos veces (la que tú quieras y que recuerdes) y toca el botón para guardarla.",
+          "screen": "Iniciar sesión",
           "conditional": true
         },
         {
-          "text": "El panel pidió activar los avisos y el sonido, y el navegador pidió permiso.",
+          "id": "6",
+          "text": "**Si arriba aparece Activar avisos y sonido:** tócalo y en la ventana del navegador toca **Permitir**.",
+          "screen": "Inicio",
+          "check": "Quedan activados los avisos con sonido.",
           "conditional": true
+        },
+        {
+          "id": "7",
+          "text": "Mira la pantalla **Inicio**: arriba al centro está el nombre de tu sucursal **(2)**, a la derecha el estado **(3)** y la campana **(4)**.",
+          "screen": "Inicio",
+          "image": "/guides/establecimiento/v11-e01-inicio.jpg",
+          "caption": "1 = menú · 2 = sucursal · 3 = estado · 4 = campana · 5 = Crear pedido (no tocar) · 6 = AppHouse AI",
+          "check": "Es tu sucursal.",
+          "warning": "No toques **Crear pedido**: los pedidos de hoy los hacen los clientes."
         }
+      ],
+      "expected": [
+        "Con la contraseña equivocada no entré y me explicó por qué.",
+        "Con la correcta vi el Inicio de mi sucursal.",
+        "La pantalla no se movió ni tembló mientras escribía."
       ],
       "fields": [
         {
           "id": "entryTime",
-          "label": "Hora de entrada",
+          "label": "Hora en que entraste",
           "type": "time",
-          "required": true,
           "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$",
           "patternHint": "Toca el campo para elegir la hora, o «Ahora» si es en este momento.",
-          "maxLength": 11
+          "maxLength": 11,
+          "required": true
         },
         {
           "id": "shakeField",
-          "label": "Si la pantalla se movió, ¿en qué campo? (si no se movió, déjalo vacío)",
-          "placeholder": "Ej. Contraseña",
-          "maxLength": 100
+          "label": "Si la pantalla se movió, ¿en qué casilla? (si no se movió, déjalo vacío)",
+          "maxLength": 100,
+          "placeholder": "Ej. Contraseña"
         }
-      ],
-      "goal": "Entrar al panel con tu cuenta y dejar listos los avisos de pedidos."
+      ]
     },
     {
       "id": "E02",
       "title": "Pon el horario de hoy",
       "priority": "alta",
       "quality": "Adecuación funcional",
-      "estMin": 4,
-      "when": "Justo después de E01.",
-      "where": "Menú izquierdo › **CONFIGURACIÓN DE SUCURSAL › Horario**",
+      "estMin": 5,
+      "when": "Bloque 1 · Preparación, después de E01.",
+      "where": "**CONFIGURACIÓN DE SUCURSAL › Horario**",
       "warnings": [
-        "Cambia solo el renglón de **hoy**. No toques **Cerrar ahora (7)**: cierra tu sucursal el resto del día."
+        "Solo cambia el renglón del **martes**. No toques **Cerrar ahora** ni **Agregar este día**."
       ],
-      "notes": "Si Mesa de control te da otro horario para la prueba, usa ese en lugar de 2:00 a 5:00 p.m.",
+      "goal": "Que la sucursal abra y cierre sola con el horario que guardas.",
       "steps": [
         {
           "id": "1",
-          "text": "En el menú izquierdo toca **Horario (1)**.",
-          "screen": "Horario (una sola pantalla)",
-          "image": "/guides/establecimiento/w2-e02-horario.jpg",
-          "caption": "1 = Horario · 2 = el día de hoy · 3 = horas · 4 = Guardar horario · 5 = así se lee tu horario · 6 = días que no abres · 7 = no tocar."
+          "text": "En el menú de la izquierda abre **CONFIGURACIÓN DE SUCURSAL** y toca **Horario (1)**.",
+          "screen": "Horario",
+          "image": "/guides/establecimiento/v11-e02-horario.jpg",
+          "caption": "1 = Horario · 2 = Cerrar ahora (no tocar) · 3 = así se lee tu horario",
+          "check": "Sale la pantalla **Horario** con un renglón por cada día.",
+          "warning": "No toques **Cerrar ahora (2)**."
         },
         {
           "id": "2",
-          "text": "Busca el renglón de **hoy** **(2)** (en la imagen, Martes). Si dice **Cerrado**, toca el interruptor para que diga **Abierto**. Si hoy tiene otro tramo, bórralo con el bote de basura 🗑.",
-          "screen": "Horario (una sola pantalla)"
+          "text": "Desliza hacia abajo hasta el renglón del **martes**. Revisa que el interruptor **(4)** diga **Abierto**; si dice **Cerrado**, tócalo una vez.",
+          "screen": "Horario",
+          "image": "/guides/establecimiento/v11-e02-martes.jpg",
+          "caption": "4 = Abierto · 5 = abre · 6 = cierra · 7 = borrar tramo"
         },
         {
           "id": "3",
-          "text": "En las horas **(3)** pon **02:00 p. m.** a **05:00 p. m.**",
-          "screen": "Horario (una sola pantalla)",
-          "check": "**Así se lee tu horario (5)** cambia al momento y para hoy dice **2:00 p.m. – 5:00 p.m.**",
-          "dataButton": true
+          "text": "Toca la primera hora **(5)** y escribe o elige **2:00 p.m.** Toca la segunda hora **(6)** y escribe o elige **5:00 p.m.**",
+          "screen": "Horario"
         },
         {
           "id": "4",
-          "text": "Toca **Guardar horario (4)**.",
-          "screen": "Horario (una sola pantalla)",
-          "check": "Sale «Horario guardado. Ya rige en tu app.» y desaparece «Cambios sin guardar»."
+          "text": "Si el renglón tiene más de un horario (otro «tramo»), bórralo con el bote de basura **(7)** que está a su derecha.",
+          "screen": "Horario",
+          "conditional": true
         },
         {
           "id": "5",
-          "text": "Actualiza la página (**Mac:** ⌘ Cmd + R · **Windows:** Ctrl + R o F5).",
-          "screen": "Horario (una sola pantalla)",
-          "check": "Hoy sigue de 2:00 a 5:00 p.m. y en **Días que no abres (6)** no aparece la fecha de hoy."
+          "text": "Toca **Guardar horario**.",
+          "screen": "Horario",
+          "check": "El cuadro oscuro **Así se lee tu horario (3)** dice **2:00 p.m.–5:00 p.m.** para el martes."
+        },
+        {
+          "id": "6",
+          "text": "Actualiza la página: toca la flecha circular junto a la dirección, arriba del navegador.",
+          "screen": "Horario",
+          "check": "El horario sigue igual."
+        },
+        {
+          "id": "7",
+          "text": "Desliza hasta abajo, a **Días que no abres**. Solo míralo.",
+          "screen": "Horario",
+          "check": "No aparece el **08/12/2026**.",
+          "warning": "No toques **Agregar este día**."
         }
       ],
       "expected": [
-        "Hoy quedó Abierto de 2:00 p.m. a 5:00 p.m., sin otros tramos.",
-        "«Así se lee tu horario» mostró el horario nuevo de hoy.",
-        "Después de actualizar la página, el horario se conservó.",
-        "La fecha de hoy no aparece en Días que no abres."
+        "El martes quedó de 2:00 p.m. a 5:00 p.m., sin otros tramos.",
+        "Se conservó al volver a entrar.",
+        "El 08/12/2026 no está en «Días que no abres»."
       ],
       "fields": [
         {
           "id": "tuesdaySchedule",
-          "label": "Horario de hoy que quedó guardado",
+          "label": "Horario que quedó guardado",
           "type": "timeRange",
           "required": true,
           "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d\\s?([aApP]\\.?\\s?[mM]\\.?)?\\s*(a|-|–|—)\\s*([01]?\\d|2[0-3]):[0-5]\\d\\s?([aApP]\\.?\\s?[mM]\\.?)?$",
           "patternHint": "Elige la hora en que abre y la hora en que cierra (en la prueba: 2:00 p.m. a 5:00 p.m.).",
           "maxLength": 40
         }
-      ],
-      "goal": "Que tu sucursal abra sola **hoy de 2:00 a 5:00 p.m.**, el horario de la prueba."
-    },
-    {
-      "id": "E03",
-      "title": "Da de alta un repartidor",
-      "priority": "alta",
-      "quality": "Adecuación funcional",
-      "estMin": 3,
-      "when": "Después de E02.",
-      "where": "Menú izquierdo › **REPARTO › Repartidores**",
-      "warnings": [
-        "Esta actividad solo mide **dar de alta** a un repartidor. Usa los datos de ejemplo (Juan Pérez). Ese repartidor es ficticio: **no recibe pedidos ni participa** en el resto de la prueba."
-      ],
-      "steps": [
-        {
-          "id": "1",
-          "text": "En el menú izquierdo toca **Repartidores (1)** y luego **Nuevo repartidor (2)**.",
-          "screen": "Repartidores y «Dar de alta a un repartidor»",
-          "image": "/guides/establecimiento/w2-e03-repartidores.jpg",
-          "caption": "1 = Repartidores · 2 = Nuevo repartidor · 6 = Activos · 7 = Disponibles ahora."
-        },
-        {
-          "id": "2",
-          "text": "Sin escribir nada, toca **Dar de alta (3)**.",
-          "screen": "Repartidores y «Dar de alta a un repartidor»",
-          "image": "/guides/establecimiento/w2-e03-nuevo-repartidor.jpg",
-          "caption": "3 = Dar de alta · 4 = aviso de datos que faltan · 5 = datos del repartidor.",
-          "check": "Sale «Hay 4 datos por revisar para poder guardar» **(4)** y los campos que faltan en rojo."
-        },
-        {
-          "id": "3",
-          "text": "Escribe los datos de ejemplo en **(5)** y deja el código del país en 52: **Nombre:** Juan · **Apellido paterno:** Pérez · **Apellido materno:** López · **Correo:** juan.perez@example.com · **Teléfono:** 5512345678.",
-          "screen": "Repartidores y «Dar de alta a un repartidor»",
-          "dataButton": true
-        },
-        {
-          "id": "4",
-          "text": "Toca **Dar de alta (3)**.",
-          "screen": "Repartidores y «Dar de alta a un repartidor»",
-          "check": "Regresas a la lista y aparece **Juan Pérez López** con su correo y teléfono.",
-          "warning": "Si dice que el correo ya está registrado (otra sucursal ya usó a Juan Pérez), usa **juan.perez2@example.com** (o 3, 4…)."
-        },
-        {
-          "id": "5",
-          "text": "Mira el número de **Activos (6)**.",
-          "screen": "Repartidores y «Dar de alta a un repartidor»",
-          "check": "**Activos (6)** subió en 1."
-        }
-      ],
-      "expected": [
-        "Con los datos vacíos, el panel bloqueó el guardado y marcó los campos que faltan.",
-        "Juan Pérez López aparece en la lista con su correo y teléfono correctos.",
-        "Activos subió en 1."
-      ],
-      "goal": "Que puedas dar de alta un repartidor y quede registrado en la lista. Es solo para medir el alta: ese repartidor no participa después."
-    },
-    {
-      "id": "E04-A",
-      "title": "Crea tu menú",
-      "priority": "critica",
-      "quality": "Adecuación funcional",
-      "estMin": 12,
-      "when": "Después de E03.",
-      "where": "Menú izquierdo › **MI APP › Menú**",
-      "warnings": [
-        "Tu sucursal empieza sin nada creado: no hay categorías, productos, variantes ni complementos. Si ya ves productos o categorías, **no los borres**: toca **Tuve un problema** y crea solo lo que falte."
-      ],
-      "notes": "Vas a crear 1 categoría, 2 pizzas y 3 grupos (1 de tamaños y 2 de extras), cada cosa una sola vez. Los nombres y precios exactos están en **Datos para tu sucursal**.",
-      "expected": [
-        "Se creó la categoría Pizzas una sola vez.",
-        "Las 2 pizzas están en Pizzas con sus 3 tamaños y sus extras.",
-        "La Pepperoni usa el mismo grupo «Tamaño de pizza» que la Hawaiana; no hay grupos repetidos."
-      ],
-      "steps": [
-        {
-          "id": "A1.1",
-          "text": "En el menú izquierdo abre **MI APP › Menú** y toca **Agregar producto (2)**.",
-          "screen": "Menú › ventana «Categoría de esta sucursal»",
-          "image": "/guides/establecimiento/m-e04-01-menu-vacio.jpg",
-          "caption": "1 = menú vacío · 2 = Agregar producto.",
-          "check": "El menú dice «Aún no hay productos» **(1)** y, como no hay categorías, se abre primero la ventana «Categoría de esta sucursal»."
-        },
-        {
-          "id": "A1.2",
-          "text": "En **Nombre (A)** escribe **Pizzas** y toca **Guardar (D)**. La descripción **(B)** y el ícono **(C)** son opcionales.",
-          "screen": "Menú › ventana «Categoría de esta sucursal»",
-          "image": "/guides/establecimiento/m-e04-02-categoria.jpg",
-          "caption": "A = Nombre · B = Descripción (opcional) · C = Ícono (opcional) · D = Guardar.",
-          "dataButton": true
-        },
-        {
-          "id": "A1.3",
-          "text": "Revisa la lista del menú.",
-          "screen": "Menú › ventana «Categoría de esta sucursal»",
-          "image": "/guides/establecimiento/m-e04-03-categoria-creada.jpg",
-          "caption": "1 = categoría Pizzas creada · 2 = + Producto.",
-          "check": "Aparece la categoría **Pizzas** con «Sin productos todavía» **(1)**."
-        },
-        {
-          "id": "A2.1",
-          "text": "En la fila de **Pizzas** toca **+ Producto (2)**. En la ficha escribe **Nombre** «Pizza Hawaiana» **(3)** y **Precio** 120 **(4)**. Deja **Disponible hoy (5)** y revisa que **Categoría** diga «Pizzas» **(6)**.",
-          "screen": "Menú › ficha «Nuevo producto»: Pizza Hawaiana",
-          "image": "/guides/establecimiento/m-e04-04-hawaiana-ficha.jpg",
-          "caption": "3 = Nombre · 4 = Precio · 5 = Disponible hoy · 6 = Categoría · 7 = Crear grupo de variaciones · 8 = Crear grupo de complementos.",
-          "dataButton": true
-        },
-        {
-          "id": "A2.2",
-          "text": "**Tamaños:** en **Variaciones** toca **Crear grupo (7)**. Nombre del grupo «Tamaño de pizza» **(9)**, deja **Una, obligatoria (10)** y escribe **Chica 0 · Mediana 30 · Grande 60 (11)**. Para otra fila toca **+ Opción (12)**.",
-          "screen": "Menú › ficha «Nuevo producto»: Pizza Hawaiana",
-          "image": "/guides/establecimiento/m-e04-05-variaciones.jpg",
-          "caption": "9 = Nombre del grupo · 10 = Una, obligatoria · 11 = tamaños y lo que suman · 12 = + Opción.",
-          "dataButton": true
-        },
-        {
-          "id": "A2.3",
-          "text": "**Extras:** en **Complementos** toca **Crear grupo (8)**. Nombre del grupo «Extras pizza Hawaiana» **(13)**, deja **Los que quiera (14)** y escribe **Queso extra 20 · Orilla rellena 30 (15)**. Para otra fila toca **+ Complemento (16)**.",
-          "screen": "Menú › ficha «Nuevo producto»: Pizza Hawaiana",
-          "image": "/guides/establecimiento/m-e04-06-complementos.jpg",
-          "caption": "13 = Nombre del grupo · 14 = Los que quiera · 15 = extras y su precio · 16 = + Complemento · 17 = Agregar al menú.",
-          "dataButton": true
-        },
-        {
-          "id": "A2.4",
-          "text": "Toca **Agregar al menú (17)**. Los grupos se guardan con la pizza: no hay otro botón para guardarlos.",
-          "screen": "Menú › ficha «Nuevo producto»: Pizza Hawaiana",
-          "image": "/guides/establecimiento/m-e04-07-hawaiana-creada.jpg",
-          "caption": "18 = Pizza Hawaiana en Pizzas · 19 = + Producto.",
-          "check": "La Hawaiana aparece en **Pizzas** con **$120** y «1 variación · 1 grupo de complementos» **(18)**."
-        },
-        {
-          "id": "A3.1",
-          "text": "En la fila de **Pizzas** toca otra vez **+ Producto (19)**. Escribe «Pizza Pepperoni», precio **110**, deja **Disponible hoy** y revisa que la categoría diga «Pizzas».",
-          "screen": "Menú › ficha «Nuevo producto»: Pizza Pepperoni",
-          "dataButton": true
-        },
-        {
-          "id": "A3.2",
-          "text": "**Tamaños:** en **Variaciones › Usar uno que ya tienes (20)** elige «Tamaño de pizza» y toca **Agregar a este producto (22)**.",
-          "screen": "Menú › ficha «Nuevo producto»: Pizza Pepperoni",
-          "image": "/guides/establecimiento/m-e04-08-usar-grupo.jpg",
-          "caption": "20 = Usar uno que ya tienes · 21 = los 3 tamaños · 22 = Agregar a este producto.",
-          "check": "Se agregan los mismos 3 tamaños **(21)**.",
-          "warning": "No crees «Tamaño de pizza» otra vez. Si en **Usar uno que ya tienes** aparece un grupo que tú no creaste (por ejemplo, uno de la marca), no lo uses."
-        },
-        {
-          "id": "A3.3",
-          "text": "**Extras:** en **Complementos** toca **Crear grupo (23)**. Nombre del grupo «Queso extra pizza» **(24)**, deja **Los que quiera (25)** y escribe **Queso extra 20 (26)**.",
-          "screen": "Menú › ficha «Nuevo producto»: Pizza Pepperoni",
-          "image": "/guides/establecimiento/m-e04-09-queso-extra.jpg",
-          "caption": "23 = Crear grupo · 24 = Nombre del grupo · 25 = Los que quiera · 26 = Queso extra 20 · 27 = Agregar al menú.",
-          "dataButton": true
-        },
-        {
-          "id": "A3.4",
-          "text": "Toca **Agregar al menú (27)**.",
-          "screen": "Menú › ficha «Nuevo producto»: Pizza Pepperoni",
-          "image": "/guides/establecimiento/m-e04-10-pizzas-2.jpg",
-          "caption": "28 = Pizzas con 2 productos · 29 = Pizza Hawaiana $120 · 30 = Pizza Pepperoni $110.",
-          "check": "En **Pizzas** quedan **2 productos (28)**: **Hawaiana $120 (29)** y **Pepperoni $110 (30)**."
-        }
-      ],
-      "goal": "Que tu app muestre la categoría **Pizzas** con 2 pizzas, sus 3 tamaños y sus extras."
-    },
-    {
-      "id": "E04-B",
-      "title": "Crea la promoción",
-      "priority": "critica",
-      "quality": "Adecuación funcional",
-      "estMin": 5,
-      "when": "Después de E04-A.",
-      "where": "Menú izquierdo › **MI APP › Promociones y banners**",
-      "expected": [
-        "La promoción Pizza Hawaiana 20 % quedó guardada con 20 % (no con 0 %).",
-        "Aparece como Vigente y con su banner."
-      ],
-      "steps": [
-        {
-          "id": "B1",
-          "text": "En el menú izquierdo abre **MI APP › Promociones y banners** y toca **Nueva promoción (1)**.",
-          "screen": "Promociones y banners › ventana «Nueva promoción»",
-          "image": "/guides/establecimiento/m-e04-11-nueva-promocion.jpg",
-          "caption": "1 = Nueva promoción."
-        },
-        {
-          "id": "B2",
-          "text": "Deja **Precio rebajado en el menú (2)**. Escribe **Nombre** «Pizza Hawaiana 20 %» **(3)**, deja **Cómo se descuenta** en «Porcentaje» **(4)**, en **Cuánto** escribe 20 **(5)** y en **¿Sobre qué se aplica?** deja «Solo el producto base» **(6)**. Así baja la pizza y los tamaños y extras cuestan igual.",
-          "screen": "Promociones y banners › ventana «Nueva promoción»",
-          "image": "/guides/establecimiento/m-e04-12-promo-datos.jpg",
-          "caption": "2 = Precio rebajado en el menú · 3 = Nombre · 4 = Cómo se descuenta · 5 = Cuánto · 6 = Solo el producto base.",
-          "dataButton": true
-        },
-        {
-          "id": "B3",
-          "text": "En **A qué se aplica** elige «Unos productos» **(7)** y marca **Pizza Hawaiana** dentro de **PIZZAS (8)**.",
-          "screen": "Promociones y banners › ventana «Nueva promoción»",
-          "image": "/guides/establecimiento/m-e04-13-promo-productos.jpg",
-          "caption": "7 = A qué se aplica · 8 = Productos: Pizza Hawaiana marcada.",
-          "check": "Dice «1 producto elegido»."
-        },
-        {
-          "id": "B4",
-          "text": "Deja vacías **Empieza** y **Termina (9)**, y encendidos **Activa (10)** y **Generar banner para esta promoción (11)**. Toca **Guardar en esta sucursal (12)**.",
-          "screen": "Promociones y banners › ventana «Nueva promoción»",
-          "image": "/guides/establecimiento/m-e04-14-promo-guardar.jpg",
-          "caption": "9 = fechas vacías · 10 = Activa · 11 = Generar banner · 12 = Guardar en esta sucursal."
-        },
-        {
-          "id": "B5",
-          "text": "En el aviso «Se publicará ahora en esta sucursal» **(13)** toca **Publicar ahora (14)**.",
-          "screen": "Promociones y banners › ventana «Nueva promoción»",
-          "image": "/guides/establecimiento/m-e04-15-promo-publicar.jpg",
-          "caption": "13 = aviso de publicación · 14 = Publicar ahora."
-        },
-        {
-          "id": "B6",
-          "text": "Revisa la lista de promociones y los banners.",
-          "screen": "Promociones y banners (lista)",
-          "image": "/guides/establecimiento/m-e04-16-promo-vigente.jpg",
-          "caption": "15 = promoción Vigente · 16 = banner creado.",
-          "check": "«Pizza Hawaiana 20 %» tiene el punto verde **Vigente (15)**, dice «Porcentaje · 20 %» y en **Banners de portada** aparece su banner **(16)**."
-        }
-      ],
-      "goal": "Que la Pizza Hawaiana salga con **20 % de descuento** en tu app, con su banner.",
-      "notes": "Hazla después de crear las pizzas (E04-A)."
-    },
-    {
-      "id": "E04-C",
-      "title": "Pon el costo de envío",
-      "priority": "critica",
-      "quality": "Adecuación funcional",
-      "estMin": 4,
-      "when": "Después de E04-B.",
-      "where": "Menú izquierdo › **CONFIGURACIÓN DE SUCURSAL › Envío y zona de entrega**",
-      "expected": [
-        "El envío quedó en 3 km con $25 / $35 / $45, sin envío gratis.",
-        "Después de actualizar la página, los valores se conservaron."
-      ],
-      "steps": [
-        {
-          "id": "C1",
-          "text": "En el menú izquierdo toca **Envío y zona de entrega (1)**.",
-          "screen": "Envío y zona de entrega (una sola pantalla)",
-          "image": "/guides/establecimiento/w2-e04c-envio.jpg",
-          "caption": "1 = Envío y zona de entrega · 2 = precio por distancia · 3 = radio y envío gratis · 4 = Guardar tarifas · 5 = así se cobraría · 6 = no tocar."
-        },
-        {
-          "id": "C2",
-          "text": "En **Precio por distancia (2)** escribe **Tarifa base** 25, **Kilómetros incluidos** 1 y **Cada kilómetro adicional** 10. En **Límites (3)** pon **Radio de entrega** 3 y deja vacío **Envío gratis** («No aplica»).",
-          "screen": "Envío y zona de entrega (una sola pantalla)",
-          "check": "**Así se cobraría (5)** dice: A 1 km $25 · A 2 km $35 · A 3 km $45.",
-          "dataButton": true
-        },
-        {
-          "id": "C3",
-          "text": "Toca **Guardar tarifas (4)**.",
-          "screen": "Envío y zona de entrega (una sola pantalla)",
-          "check": "Sale «Tarifas guardadas…» y desaparece «Cambios sin guardar»."
-        },
-        {
-          "id": "C4",
-          "text": "Actualiza la página (**Mac:** ⌘ Cmd + R · **Windows:** Ctrl + R o F5). Si después aparece **Activar sonido**, tócalo.",
-          "screen": "Envío y zona de entrega (una sola pantalla)",
-          "check": "Los números se quedaron igual."
-        }
-      ],
-      "goal": "Que el envío cueste **$25 hasta 1 km** y **$10 por cada km más**, hasta 3 km.",
-      "warnings": [
-        "No toques **Quitar tarifas (6)**."
       ]
     },
     {
-      "id": "E04-D",
-      "title": "Revisa las reglas de pedidos y pagos",
-      "priority": "critica",
-      "quality": "Adecuación funcional",
-      "estMin": 4,
-      "when": "Después de E04-C. Al terminar mandas el único mensaje de la prueba.",
-      "where": "Menú izquierdo › **CONFIGURACIÓN DE SUCURSAL › Reglas de pedidos y pagos**",
-      "expected": [
-        "Minutos para confirmar quedó en 5.",
-        "El pago con tarjeta está marcado y los topes dicen $1,000 y $700."
-      ],
-      "steps": [
-        {
-          "id": "D1",
-          "text": "En el menú izquierdo toca **Reglas de pedidos y pagos (1)** y baja a **En tu app**.",
-          "screen": "Reglas de pedidos y pagos (una sola pantalla)",
-          "image": "/guides/establecimiento/w2-e04d-reglas.jpg",
-          "caption": "1 = Reglas de pedidos y pagos · 2 = minutos para confirmar · 3 = pago con tarjeta · 4 = Guardar cambios · 5 = topes del pedido."
-        },
-        {
-          "id": "D2",
-          "text": "Revisa **Minutos para confirmar (2)**: debe decir **5**. Si dice otro número, escribe 5 y toca **Guardar cambios (4)**.",
-          "screen": "Reglas de pedidos y pagos (una sola pantalla)",
-          "dataButton": true
-        },
-        {
-          "id": "D3",
-          "text": "Revisa que **Aceptar pago con tarjeta en tu app (3)** esté marcada y que los **Topes del pedido (5)** digan **$1,000.00** y **$700.00**. Solo revísalos: los deja listos Mesa de control.",
-          "screen": "Reglas de pedidos y pagos (una sola pantalla)",
-          "dataButton": true
-        },
-        {
-          "id": "D4",
-          "text": "Envía al grupo de WhatsApp: **Sucursal (nombre de tu sucursal) lista**. Es el único mensaje que mandas en la prueba.",
-          "screen": "Reglas de pedidos y pagos (una sola pantalla)"
-        }
-      ],
-      "fields": [
-        {
-          "id": "pending",
-          "label": "¿Quedó algo pendiente? (opcional)",
-          "maxLength": 500,
-          "required": false
-        },
-        {
-          "id": "readyMsgTime",
-          "label": "Hora en que envié «Sucursal lista»",
-          "type": "time",
-          "required": true,
-          "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$",
-          "patternHint": "Toca el campo para elegir la hora, o «Ahora» si es en este momento.",
-          "maxLength": 11
-        }
-      ],
-      "goal": "Confirmar que tienes **5 minutos** para aceptar cada pedido, pago con tarjeta y los topes de la prueba."
-    },
-    {
-      "id": "E05",
-      "title": "Revisa que la sucursal abra sola",
+      "id": "E03",
+      "title": "Da de alta a tus repartidores",
       "priority": "alta",
-      "quality": "Fiabilidad",
-      "estMin": 3,
-      "when": "Después de E04-D.",
-      "where": "Botón de estado, arriba en cualquier pantalla del panel.",
+      "quality": "Adecuación funcional",
+      "estMin": 6,
+      "when": "Bloque 1 · Preparación, después de E02.",
+      "where": "**REPARTO › Repartidores**",
       "warnings": [
-        "No toques **Cerrar ahora (3)**: cierra tu sucursal el resto del día."
+        "Usa los datos de repartidores que te dio Mesa de control."
       ],
+      "goal": "Que cada repartidor quede registrado y reciba su acceso por correo.",
       "steps": [
         {
           "id": "1",
-          "text": "Mira el botón de estado de arriba **(1)**. Mientras preparas tu sucursal puede decir **Cerrada**: es normal.",
-          "screen": "Estado de la sucursal (arriba, en cualquier pantalla)",
-          "image": "/guides/establecimiento/w-e05_18_estado.jpg",
-          "caption": "1 = estado de la sucursal y hora de cierre · 2 = Ver horario · 3 = Cerrar ahora (no tocar)."
+          "text": "En el menú de la izquierda abre **REPARTO** y toca **Repartidores**.",
+          "screen": "Lista de repartidores",
+          "check": "Sale la lista de repartidores."
         },
         {
           "id": "2",
-          "text": "Espera la hora de apertura que pusiste en E02, sin tocar nada.",
-          "screen": "Estado de la sucursal (arriba, en cualquier pantalla)",
-          "check": "A esa hora cambia solo a **Abierta**. Si sigue Cerrada, actualiza la página (**Mac:** ⌘ Cmd + R · **Windows:** Ctrl + R o F5); si sigue igual, toca **Tuve un problema**."
+          "text": "Toca **Nuevo repartidor** (arriba a la derecha).",
+          "screen": "Lista de repartidores",
+          "check": "Sale el formulario **Datos del repartidor**."
         },
         {
           "id": "3",
-          "text": "Si arriba ves **Activar sonido** o la barra de avisos, tócala y sube el volumen.",
-          "screen": "Estado de la sucursal (arriba, en cualquier pantalla)"
+          "text": "Sin escribir nada, baja hasta el final y toca el botón azul **Dar de alta**.",
+          "screen": "Formulario del repartidor",
+          "image": "/guides/establecimiento/v11-e03-faltan.jpg",
+          "caption": "3 = aviso · 4 a 7 = datos que faltan",
+          "check": "Arriba sale un aviso rojo y los datos que faltan se marcan en rojo."
+        },
+        {
+          "id": "4",
+          "text": "Escribe el **Nombre** y el **Apellido paterno** del repartidor que te dio Mesa de control (el materno es opcional).",
+          "screen": "Formulario del repartidor"
+        },
+        {
+          "id": "5",
+          "text": "Escribe el **Correo** del repartidor (como nombre@dominio.com). Deja **52** en **Código del país** y escribe el **Teléfono** a 10 dígitos, sin espacios.",
+          "screen": "Formulario del repartidor"
+        },
+        {
+          "id": "6",
+          "text": "Toca **Dar de alta**.",
+          "screen": "Formulario del repartidor",
+          "check": "Regresa a la lista y ahí aparece el repartidor con sus datos."
+        },
+        {
+          "id": "7",
+          "text": "Repite los pasos 2 a 6 con cada repartidor de tu lista.",
+          "screen": "Lista de repartidores",
+          "conditional": true
+        },
+        {
+          "id": "8",
+          "text": "Arriba de la lista, mira los números **Activos** y **Disponibles ahora**.",
+          "screen": "Lista de repartidores",
+          "check": "**Activos** = repartidores dados de alta. **Disponibles** sube cuando se conectan a su app."
         }
       ],
       "expected": [
-        "La sucursal cambió sola a Abierta a la hora de apertura."
+        "Con datos vacíos no me dejó guardar y marcó lo que faltaba.",
+        "Cada repartidor aparece con sus datos correctos."
+      ],
+      "fields": [
+        {
+          "id": "ridersCount",
+          "label": "¿Cuántos repartidores diste de alta?",
+          "type": "number",
+          "pattern": "^\\d{1,3}$",
+          "patternHint": "Escribe solo el número, por ejemplo 2.",
+          "maxLength": 3,
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "E04",
+      "title": "Revisa el menú y crea la promoción",
+      "priority": "alta",
+      "quality": "Adecuación funcional",
+      "estMin": 8,
+      "when": "Bloque 1 · Preparación, después de E03.",
+      "where": "**MI APP › Menú** y **MI APP › Promociones y banners**",
+      "warnings": [
+        "El menú ya viene cargado: solo lo revisas. No toques **Marcar agotado**, **Ocultar** ni **Cambiar precio**."
+      ],
+      "goal": "Que la carta y la promoción que ve el cliente sean correctas: con ellas calcula lo que paga.",
+      "steps": [
+        {
+          "id": "1",
+          "text": "En el menú de la izquierda abre **MI APP** y toca **Menú**. Toca la pestaña **En esta sucursal**.",
+          "screen": "Menú",
+          "check": "Sale el menú con varias pestañas arriba."
+        },
+        {
+          "id": "2",
+          "text": "Toca el nombre de cada categoría **(1)** (por ejemplo **Tradicionales**) para ver sus productos **(2)**.",
+          "screen": "Menú",
+          "image": "/guides/establecimiento/v11-e04-menu.jpg",
+          "caption": "1 = categoría · 2 = producto y precio · 3 = no tocar",
+          "check": "4 categorías y 6 productos con el precio de la tabla **Menú de la prueba**.",
+          "warning": "No toques **Marcar agotado**, **Ocultar** ni **Cambiar precio (3)**.",
+          "dataButton": true
+        },
+        {
+          "id": "3",
+          "text": "Toca la pestaña **Variaciones** y luego la pestaña **Complementos**. Solo míralas.",
+          "screen": "Menú",
+          "check": "Tamaño: Chica, Mediana +$40, Grande +$70, King +$100 · Extras: Queso en la orilla +$20."
+        },
+        {
+          "id": "4",
+          "text": "En el menú de la izquierda, dentro de **MI APP**, toca **Promociones y banners** y luego **Nueva promoción**.",
+          "screen": "Nueva promoción",
+          "check": "Se abre la ventana **Nueva promoción**."
+        },
+        {
+          "id": "5",
+          "text": "En **¿Qué tipo de promoción? (2)** deja marcado **Precio rebajado en el menú**. En **Nombre (3)** escribe **Al pastor 15 %**.",
+          "screen": "Nueva promoción",
+          "image": "/guides/establecimiento/v11-e04-promo.jpg",
+          "caption": "2 = tipo · 3 = nombre · 4 = cómo se descuenta · 5 = cuánto · 6 = solo producto base"
+        },
+        {
+          "id": "6",
+          "text": "En **Cómo se descuenta (4)** deja **Porcentaje** y en **Cuánto (%) (5)** escribe **15**. En **¿Sobre qué se aplica?** toca **Solo el producto base (6)**.",
+          "screen": "Nueva promoción"
+        },
+        {
+          "id": "7",
+          "text": "Baja dentro de la ventana. En **A qué se aplica** elige **Unos productos**, abre **Especiales** y marca **Al pastor**. Deja las fechas vacías.",
+          "screen": "Nueva promoción"
+        },
+        {
+          "id": "8",
+          "text": "Revisa que **Activa** y **Generar banner** estén encendidos. Toca **Guardar en esta sucursal** y luego **Publicar ahora**.",
+          "screen": "Nueva promoción",
+          "check": "La promoción aparece en la lista como **Vigente** y con su banner."
+        }
+      ],
+      "expected": [
+        "El menú coincide con la tabla «Menú de la prueba».",
+        "La promoción «Al pastor 15 %» quedó Vigente."
+      ],
+      "fields": [
+        {
+          "id": "menuMismatch",
+          "label": "¿Algo del menú no coincidía? ¿Qué? (si todo coincidió, déjalo vacío)",
+          "maxLength": 300,
+          "placeholder": "Ej. Pepperoni dice $110"
+        }
+      ]
+    },
+    {
+      "id": "E05",
+      "title": "Revisa las reglas de pedidos y pagos",
+      "priority": "alta",
+      "quality": "Adecuación funcional",
+      "estMin": 3,
+      "when": "Bloque 1 · Preparación, después de E04.",
+      "where": "**CONFIGURACIÓN DE SUCURSAL › Reglas de pedidos y pagos**",
+      "goal": "Que el plazo para confirmar y los topes de pago estén como los espera la prueba.",
+      "steps": [
+        {
+          "id": "1",
+          "text": "En el menú de la izquierda abre **CONFIGURACIÓN DE SUCURSAL** y toca **Reglas de pedidos y pagos**.",
+          "screen": "Reglas de pedidos y pagos"
+        },
+        {
+          "id": "2",
+          "text": "Busca el cuadro **Plazo para confirmar**. Toca la casilla **Minutos para confirmar (1)**, borra el número que tiene y escribe **5**.",
+          "screen": "Reglas de pedidos y pagos",
+          "image": "/guides/establecimiento/v11-e05-reglas.jpg",
+          "caption": "1 = minutos para confirmar · 2 = tarjeta · 3 = Guardar cambios"
+        },
+        {
+          "id": "3",
+          "text": "Toca **Guardar cambios (3)** (abajo a la derecha).",
+          "screen": "Reglas de pedidos y pagos",
+          "check": "Se guarda el **5**. Es el único cambio que haces en esta pantalla."
+        },
+        {
+          "id": "4",
+          "text": "Baja hasta **Pagos** y mira **Aceptar pago con tarjeta en tu app (2)**. No lo cambies.",
+          "screen": "Reglas de pedidos y pagos",
+          "check": "Está marcado."
+        },
+        {
+          "id": "5",
+          "text": "Baja hasta **Topes del pedido**. Solo léelos.",
+          "screen": "Reglas de pedidos y pagos",
+          "image": "/guides/establecimiento/v11-e05-topes.jpg",
+          "caption": "4 = pedido máximo · 5 = máximo en efectivo",
+          "check": "**Pedido máximo $1,000.00** · **Máximo para pagar en efectivo $700.00**."
+        },
+        {
+          "id": "6",
+          "text": "En WhatsApp, en el grupo de la prueba, manda: **Sucursal (nombre) lista**.",
+          "screen": "Aviso al grupo",
+          "check": "Es el único mensaje que mandas en toda la prueba."
+        }
+      ],
+      "expected": [
+        "Minutos para confirmar: 5.",
+        "Topes: $1,000.00 y $700.00 en efectivo."
+      ],
+      "fields": [
+        {
+          "id": "readyMsgTime",
+          "label": "Hora en que mandaste «Sucursal lista»",
+          "type": "time",
+          "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$",
+          "patternHint": "Toca el campo para elegir la hora, o «Ahora» si es en este momento.",
+          "maxLength": 11,
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "E06",
+      "title": "Abre la sucursal y espera el primer pedido",
+      "priority": "critica",
+      "quality": "Fiabilidad",
+      "estMin": 5,
+      "when": "Bloque 2 · Operación con pedidos (desde las 2:00 p.m.).",
+      "where": "Estado de la sucursal (arriba) y la campana",
+      "warnings": [
+        "No toques **Cerrar ahora**: cierra tu sucursal el resto del día."
+      ],
+      "goal": "Que la sucursal abra sola a la hora y que el primer pedido llegue con sonido.",
+      "steps": [
+        {
+          "id": "1",
+          "text": "En el menú de la izquierda abre **PEDIDOS** y toca **Pedidos de hoy**.",
+          "screen": "Apertura"
+        },
+        {
+          "id": "2",
+          "text": "Espera la hora de apertura (**2:00 p.m.**) sin tocar nada.",
+          "screen": "Apertura",
+          "image": "/guides/establecimiento/v11-e06-estado.jpg",
+          "caption": "1 = Abierta · 2 = Ver horario · 3 = Cerrar ahora (no tocar)",
+          "check": "Arriba, el estado cambia solo a **Abierta**."
+        },
+        {
+          "id": "3",
+          "text": "Si quieres ver el horario, toca el estado (arriba) y luego **Ver horario**.",
+          "screen": "Apertura",
+          "warning": "No toques **Cerrar ahora**.",
+          "conditional": true
+        },
+        {
+          "id": "4",
+          "text": "Deja abierta la pantalla **Pedidos de hoy**. No la actualices. Espera el primer pedido.",
+          "screen": "Primer pedido",
+          "image": "/guides/establecimiento/v11-e06-campana.jpg",
+          "caption": "1 = campana · 2 = En vivo · 3 = avisos",
+          "check": "Suena, sale un aviso y la campana muestra un número."
+        },
+        {
+          "id": "5",
+          "text": "Para ver los avisos, toca la campana (arriba a la derecha). Para cerrarla, tócala otra vez.",
+          "screen": "Primer pedido"
+        }
+      ],
+      "expected": [
+        "Abrió sola a la hora.",
+        "El primer pedido llegó sin actualizar y sonó."
       ],
       "fields": [
         {
           "id": "openTime",
-          "label": "Hora de apertura",
+          "label": "Hora en que dijo Abierta",
           "type": "time",
-          "required": true,
           "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$",
           "patternHint": "Toca el campo para elegir la hora, o «Ahora» si es en este momento.",
-          "maxLength": 11
-        }
-      ],
-      "goal": "Que a la hora que pusiste en E02 la sucursal se abra sola, sin tocar nada."
-    },
-    {
-      "id": "E06",
-      "title": "Recibe cada pedido",
-      "priority": "critica",
-      "quality": "Adecuación funcional",
-      "estMin": 2,
-      "pairWith": "Cliente: C06 y C08",
-      "when": "Apenas llegue cada pedido. Se hace junto con E07.",
-      "where": "Menú izquierdo › **PEDIDOS › Pedidos de hoy**",
-      "warnings": [
-        "No toques **Crear pedido**."
-      ],
-      "steps": [
-        {
-          "id": "1",
-          "text": "Deja abierta **Pedidos de hoy** sin actualizar la página y espera el pedido.",
-          "screen": "Pedidos de hoy",
-          "image": "/guides/establecimiento/m-e06-01-pedidos.jpg",
-          "caption": "1 = folio · 2 = pedidos esperando tu respuesta · 3 = Rechazar / Confirmar.",
-          "check": "Al llegar suena, la campana muestra un número rojo y arriba sale «pedidos esperando tu respuesta» **(2)**."
+          "maxLength": 11,
+          "required": true
         },
-        {
-          "id": "2",
-          "text": "Toca el **folio (1)** para abrir el pedido. Si la lista se corta a la derecha, deslízala.",
-          "screen": "Pedidos de hoy",
-          "check": "El aviso de la esquina dice hasta qué hora puedes confirmar."
-        },
-        {
-          "id": "3",
-          "text": "Arriba del pedido revisa que diga **PEDIDO · (tu sucursal)**.",
-          "screen": "Pedidos de hoy",
-          "check": "Es de tu sucursal. Si es de otra, no lo confirmes ni lo rechaces y anota su folio abajo."
-        }
-      ],
-      "expected": [
-        "Los pedidos llegaron solos, sin actualizar la página.",
-        "Cada pedido nuevo sonó y mostró un aviso.",
-        "Todos los pedidos que recibí son de mi sucursal."
-      ],
-      "fields": [
         {
           "id": "firstOrderTime",
           "label": "Hora del primer pedido",
           "type": "time",
-          "required": true,
           "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$",
           "patternHint": "Toca el campo para elegir la hora, o «Ahora» si es en este momento.",
-          "maxLength": 11
-        },
-        {
-          "id": "otherFolios",
-          "label": "Folios de otra sucursal (si hubo)",
-          "placeholder": "Ej. 261124-0004, 261124-0007",
-          "pattern": "^#?\\d{6}-\\d{4}([,;\\s]+#?\\d{6}-\\d{4})*[,;\\s]*$",
-          "patternHint": "Escribe cada folio como 261124-0004, separados por coma.",
-          "maxLength": 200
+          "maxLength": 11,
+          "required": true
         }
-      ],
-      "goal": "Que cada pedido de tu app llegue solo, con sonido, y sea de tu sucursal."
+      ]
     },
     {
       "id": "E07",
-      "title": "Confirma y marca listo cada pedido",
+      "title": "Recibe y confirma un pedido",
       "priority": "critica",
       "quality": "Adecuación funcional",
-      "estMin": 8,
-      "pairWith": "Cliente: C06 y C08",
-      "when": "Con cada pedido, excepto los 3 que elijas para E08 y E09.",
-      "where": "**PEDIDOS › Pedidos de hoy** › toca el folio del pedido",
-      "warnings": [
-        "No toques **Reasignar**, **Quitar asignación** ni **Autorizar entrega sin código**: desde **Asignado**, el pedido lo mueve el repartidor."
-      ],
-      "notes": "Qué haces según lo que dice el pedido: **Por confirmar**: tocas **Confirmar** antes de 5 minutos y eliges el tiempo de preparación. **En preparación**: cocinas; no hay que tocar nada más. **En la cocina**: al terminar de empacar tocas **Marcar listo**. **Asignado · En ruta · Entregado**: lo mueve el repartidor; no toques **Reasignar** ni **Quitar asignación**.",
+      "estMin": 2,
+      "pairWith": "Cliente: C05 y C06",
+      "when": "Pedidos 1.º, 2.º y del 8.º en adelante (Bloque 2).",
+      "where": "**PEDIDOS › Pedidos de hoy**",
+      "goal": "Que cada pedido llegue a tu sucursal y lo aceptes antes de que venza el plazo.",
       "steps": [
         {
           "id": "1",
-          "text": "Toca **Confirmar**, elige **10 minutos (1)** y toca **Confirmar pedido (2)**.",
-          "screen": "Detalle del pedido",
-          "image": "/guides/establecimiento/m-e07-01-confirmar.jpg",
-          "caption": "1 = tiempo de preparación · 2 = Confirmar pedido.",
-          "check": "El pedido pasa a preparación y hasta entonces aparece **Marcar listo**."
+          "text": "En el menú de la izquierda abre **PEDIDOS** y toca **Pedidos de hoy**.",
+          "screen": "Pedido esperando respuesta"
         },
         {
           "id": "2",
-          "text": "Espera unos 5 minutos antes de marcarlo listo: en ese tiempo el cliente intenta cancelarlo.",
-          "screen": "Detalle del pedido",
-          "check": "El pedido sigue activo en tu lista; no te llega como cancelado."
+          "text": "Arriba sale el cuadro **pedido esperando tu respuesta**. Lee el número del pedido (**#…**), el nombre del cliente y el tiempo que te queda (por ejemplo, «8:31 para responder»).",
+          "screen": "Pedido esperando respuesta",
+          "image": "/guides/establecimiento/v11-e07-esperando.jpg",
+          "caption": "1 = número del pedido · 2 = esperando respuesta · 3 = tiempo · 4 = sonido · 5 = Rechazar / Confirmar",
+          "check": "El pedido es de tu sucursal. Si es de otra, no lo toques."
         },
         {
           "id": "3",
-          "text": "Cuando esté empacado toca **Marcar listo (3)**.",
-          "screen": "Detalle del pedido",
-          "image": "/guides/establecimiento/m-e07-02-marcar-listo.jpg",
-          "caption": "3 = Marcar listo · 4 = el pedido ya está en preparación · 5 = Autorizar entrega sin código (no tocar).",
-          "check": "Pasa a buscar repartidor (**En cola** o **Asignado**)."
+          "text": "En tu **guion de pedidos** (botón **Datos**) ve qué número de pedido es (1.º, 2.º…) y haz lo que dice su renglón.",
+          "screen": "Pedido esperando respuesta",
+          "dataButton": true
         },
         {
           "id": "4",
-          "text": "Al terminar la ronda anota abajo cuántos pedidos se **entregaron** y cuántos **no se entregaron por una falla** (sin contar los de E08 y E09, que son a propósito). De cada uno que falló: folio y por qué.",
-          "screen": "Detalle del pedido",
+          "text": "Si el sonido molesta, toca **Sonando · silenciar**.",
+          "screen": "Pedido esperando respuesta",
+          "conditional": true
+        },
+        {
+          "id": "5",
+          "text": "En el pedido, toca **Confirmar** (botón azul). En **Tiempo de preparación** toca **10 minutos (1)** y deja marcado **Asignar a repartidor (2)**.",
+          "screen": "Confirmar el pedido",
+          "image": "/guides/establecimiento/v11-e07-confirmar.jpg",
+          "caption": "1 = 10 minutos · 2 = Asignar a repartidor · 3 = Confirmar pedido",
+          "check": "Se abre la ventana **Confirmar el pedido #…**."
+        },
+        {
+          "id": "6",
+          "text": "Toca **Confirmar pedido (3)** (abajo a la derecha de la ventana).",
+          "screen": "Confirmar el pedido",
+          "check": "El pedido pasa a **En preparación** y muestra «Listo a las…»."
+        }
+      ],
+      "expected": [
+        "Cada pedido llegó solo, con sonido.",
+        "Todos eran de mi sucursal.",
+        "Al confirmar pasó a En preparación."
+      ],
+      "fields": [
+        {
+          "id": "otherBranch",
+          "label": "¿Te llegó algún pedido de otra sucursal?",
+          "options": [
+            "No",
+            "Sí"
+          ],
+          "required": true
+        },
+        {
+          "id": "otherFolios",
+          "label": "Si te llegó de otra sucursal: número del pedido",
+          "maxLength": 100,
+          "placeholder": "Ej. 261208-0004"
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "title": "Marca listo y sigue la entrega",
+      "priority": "critica",
+      "quality": "Adecuación funcional",
+      "estMin": 3,
+      "pairWith": "Cliente: C06",
+      "when": "Los mismos pedidos de E07 (Bloque 2).",
+      "where": "**PEDIDOS › Pedidos de hoy** › el pedido",
+      "warnings": [
+        "Nunca toques **Crear pedido · Cerrar ahora · Asignar · Reasignar · Quitar asignación · Autorizar entrega sin código · Cambiar a reparto por fuera**."
+      ],
+      "goal": "Que el pedido listo se asigne solo a un repartidor y termine Entregado con el código del cliente.",
+      "steps": [
+        {
+          "id": "1",
+          "text": "En el menú de la izquierda abre **PEDIDOS** y toca **Pedidos de hoy**.",
+          "screen": "Marcar listo"
+        },
+        {
+          "id": "2",
+          "text": "Toca el número del pedido (empieza con **#**) o **Ver** para abrir su detalle.",
+          "screen": "Marcar listo",
+          "check": "Dice **En preparación**."
+        },
+        {
+          "id": "3",
+          "text": "Espera **5 minutos** sin tocar nada. Luego toca **Marcar listo** (botón azul de arriba).",
+          "screen": "Marcar listo",
+          "image": "/guides/establecimiento/v11-e08-preparacion.jpg",
+          "caption": "1 = En preparación · 2 = hora de listo · 3 = Marcar listo · 4 = código · 5 y 6 = no tocar",
+          "check": "Sale el aviso «listo para salir» y luego «asignado a (nombre del repartidor)». El pedido dice **Asignado · sin confirmar**.",
+          "warning": "No toques **Cancelar**, **Autorizar entrega sin código** ni **Cambiar a reparto por fuera**."
+        },
+        {
+          "id": "4",
+          "text": "Si el pedido pasa más de **3 minutos** en **En cola** sin repartidor, toca **Tuve un problema** y escribe el número del pedido.",
+          "screen": "Marcar listo",
+          "conditional": true
+        },
+        {
+          "id": "5",
+          "text": "Espera a que el repartidor lo entregue. No toques nada del pedido. Cuando la lista diga **Entregado**, ábrelo otra vez.",
+          "screen": "Cuando se entregue",
+          "image": "/guides/establecimiento/v11-e08-asignado.jpg",
+          "caption": "1 = Asignado · 2 = etapas · 3 = no tocar · 4 = código · 5 = cobro",
+          "check": "Las etapas salen en orden con su hora: Confirmado → Listo → Asignado → Salió → Entregado. No dice «autorizada sin código»."
+        },
+        {
+          "id": "6",
+          "text": "Al terminar el bloque 2 (4:15 p.m.), anota abajo cuántos pedidos se **entregaron** y cuántos **no se entregaron por una falla** (sin contar los que rechazaste, cancelaste o dejaste sin responder a propósito en E09, E10 y E11). De cada uno que falló: número y por qué.",
+          "screen": "Cuando se entregue",
           "dataButton": true
         }
       ],
       "expected": [
-        "Cada cambio se guardó al momento y el pedido se quedó en el estado nuevo.",
-        "Los botones salieron en orden: «Marcar listo» apareció hasta después de confirmar el pedido.",
-        "El pedido marcado como listo pasó a la asignación de repartidor.",
-        "El pedido en preparación que el cliente intentó cancelar siguió activo en mi lista."
-      ],
-      "fields": [
-        {
-          "id": "ordersDelivered",
-          "label": "Pedidos que terminaron como Entregado (cuántos)",
-          "type": "number",
-          "required": true,
-          "pattern": "^\\d{1,3}$",
-          "patternHint": "Escribe solo el número, por ejemplo 5.",
-          "maxLength": 3
-        },
-        {
-          "id": "ordersFailed",
-          "label": "Pedidos que NO se entregaron por una falla (cuántos; sin contar los de E08 y E09; 0 si ninguno)",
-          "type": "number",
-          "required": true,
-          "pattern": "^\\d{1,3}$",
-          "patternHint": "Escribe solo el número; 0 si ninguno falló.",
-          "maxLength": 3
-        },
-        {
-          "id": "failedDetail",
-          "label": "¿Por qué falló? Folio y motivo de cada pedido que falló",
-          "placeholder": "Ej. 261124-0007: no se le asignó repartidor; 261124-0009: la app no dejó marcarlo listo",
-          "maxLength": 1000,
-          "requiredWhen": "ordersFailed"
-        }
-      ],
-      "goal": "Que cada pedido avance: confirmado → en preparación → listo para el repartidor."
-    },
-    {
-      "id": "E08",
-      "title": "Rechaza un pedido y cancela otro",
-      "priority": "critica",
-      "quality": "Adecuación funcional",
-      "estMin": 5,
-      "pairWith": "Cliente: C11",
-      "when": "Con 2 pedidos que tú elijas: uno lo rechazas y otro lo confirmas y luego lo cancelas. Los demás, atiéndelos normal (E07).",
-      "where": "**PEDIDOS › Pedidos de hoy** › toca el folio del pedido",
-      "notes": "**Rechazar** = pedido nuevo que aún no confirmas. **Cancelar** = pedido que ya confirmaste. Usa pedidos distintos para rechazar, para cancelar y para dejar sin responder (E09). Escribir «ab» es una prueba: el panel no debe aceptar motivos de menos de 3 letras. El cliente lee el motivo tal cual. ¿Dice **IMPORTE $0 · Tarjeta · reembolsado**? Es normal: el sistema devuelve solo el pago con tarjeta al cliente.",
-      "steps": [
-        {
-          "id": "R1",
-          "text": "Elige un pedido nuevo que no hayas confirmado. Toca **Rechazar** y elige **Otro motivo**.",
-          "screen": "Pedido nuevo › Rechazar"
-        },
-        {
-          "id": "R2",
-          "text": "Escribe solo **ab (1)** y toca **Rechazar el pedido (3)**.",
-          "screen": "Pedido nuevo › Rechazar",
-          "image": "/guides/establecimiento/m-e08-01-rechazar-ab.jpg",
-          "caption": "1 = motivo · 2 = aviso con «ab» · 3 = Rechazar el pedido.",
-          "check": "Sale «Falta el motivo (de 3 a 255 caracteres)» **(2)** y no se rechaza."
-        },
-        {
-          "id": "R3",
-          "text": "Borra «ab», escribe **Prueba: producto no disponible** y toca **Rechazar el pedido**.",
-          "screen": "Pedido nuevo › Rechazar",
-          "check": "Queda como **Rechazado**."
-        },
-        {
-          "id": "C1",
-          "text": "Elige otro pedido, toca **Confirmar** y elige 10 minutos. Luego, arriba del pedido, toca **Cancelar**.",
-          "screen": "Pedido confirmado › Cancelar",
-          "check": "Sale un recuadro rosa con «Motivo (obligatorio)»."
-        },
-        {
-          "id": "C2",
-          "text": "Escribe **ab** y toca el botón rojo **Confirmar (2)**.",
-          "screen": "Pedido confirmado › Cancelar",
-          "image": "/guides/establecimiento/m-e08-02-cancelar-ab.jpg",
-          "caption": "1 = recuadro para cancelar con el aviso de «ab» · 2 = Confirmar.",
-          "check": "Sale «Escribe el motivo de la cancelación (de 3 a 255 caracteres)» **(1)** y no se cancela."
-        },
-        {
-          "id": "C3",
-          "text": "Borra «ab», escribe **Prueba: producto no disponible** y toca **Confirmar (2)**.",
-          "screen": "Pedido confirmado › Cancelar",
-          "check": "Queda como **Cancelado** con su motivo."
-        }
-      ],
-      "expected": [
-        "Con «ab», el panel bloqueó la confirmación y explicó el motivo.",
-        "Con el motivo válido, el pedido quedó como Rechazado o Cancelado.",
-        "El motivo quedó guardado en el pedido."
-      ],
-      "fields": [
-        {
-          "id": "rejectedFolio",
-          "label": "Folio rechazado y hora",
-          "type": "folioTime",
-          "placeholder": "Ej. 261124-0004",
-          "required": true,
-          "pattern": "^#?\\d{6}-\\d{4}\\s*[·,\\-–—]?\\s*([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$",
-          "patternHint": "Escribe el folio (6 números; el guion se pone solo) y elige la hora en que lo rechazaste.",
-          "maxLength": 30
-        },
-        {
-          "id": "cancelledFolio",
-          "label": "Folio cancelado y hora",
-          "type": "folioTime",
-          "placeholder": "Ej. 261124-0004",
-          "required": true,
-          "pattern": "^#?\\d{6}-\\d{4}\\s*[·,\\-–—]?\\s*([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$",
-          "patternHint": "Escribe el folio (6 números; el guion se pone solo) y elige la hora en que lo cancelaste.",
-          "maxLength": 30
-        }
-      ],
-      "goal": "Que el panel pida un motivo válido para rechazar o cancelar y lo guarde en el pedido."
-    },
-    {
-      "id": "E09",
-      "title": "Deja un pedido sin responder",
-      "priority": "critica",
-      "quality": "Fiabilidad",
-      "estMin": 7,
-      "pairWith": "Cliente",
-      "when": "Con un pedido que tú elijas, distinto de los de E08.",
-      "where": "Menú izquierdo › **PEDIDOS › Pedidos de hoy**",
-      "steps": [
-        {
-          "id": "1",
-          "text": "Elige un pedido nuevo, anota abajo su folio y la hora de llegada, y no lo toques. Deja abierta **Pedidos de hoy** sin actualizar.",
-          "screen": "Pedidos de hoy"
-        },
-        {
-          "id": "2",
-          "text": "Espera 5 minutos.",
-          "screen": "Pedidos de hoy",
-          "check": "A los 5 minutos (máximo 6) dice **Plazo vencido**, sale el aviso de que se rechazó y el sonido se apaga."
-        },
-        {
-          "id": "3",
-          "text": "Actualiza la página (**Mac:** ⌘ Cmd + R · **Windows:** Ctrl + R o F5) y abre el pedido.",
-          "screen": "Pedidos de hoy",
-          "image": "/guides/establecimiento/w-e09_24_rechazo_auto.jpg",
-          "caption": "1 = rechazado, con el motivo que lee el cliente · 2 = hora del rechazo.",
-          "check": "Dice **Rechazado** con el motivo «La sucursal no confirmó a tiempo» **(1)** y la hora **(2)**."
-        }
-      ],
-      "expected": [
-        "Se rechazó automáticamente a los 5 minutos (con tolerancia de 1 minuto).",
-        "Cuando se rechazó solo, el sonido se apagó."
-      ],
-      "fields": [
-        {
-          "id": "folio",
-          "label": "Folio",
-          "placeholder": "Ej. 261124-0004",
-          "required": true,
-          "pattern": "^#?\\d{6}-\\d{4}$",
-          "patternHint": "Escribe el folio tal como sale en el pedido: 6 números, un guion y 4 números (ej. 261124-0004).",
-          "maxLength": 12
-        },
-        {
-          "id": "arrivalTime",
-          "label": "Hora de llegada",
-          "type": "time",
-          "required": true,
-          "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$",
-          "patternHint": "Toca el campo para elegir la hora, o «Ahora» si es en este momento.",
-          "maxLength": 11
-        },
-        {
-          "id": "autoRejectTime",
-          "label": "Hora del rechazo automático",
-          "type": "time",
-          "required": true,
-          "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$",
-          "patternHint": "Toca el campo para elegir la hora, o «Ahora» si es en este momento.",
-          "maxLength": 11
-        }
-      ],
-      "goal": "Que un pedido que nadie confirma se rechace solo a los 5 minutos y deje de sonar."
-    },
-    {
-      "id": "E10",
-      "title": "Revisa la asignación de repartidor",
-      "priority": "critica",
-      "quality": "Adecuación funcional",
-      "estMin": 5,
-      "pairWith": "Cliente: C08 · Repartidor",
-      "when": "Con cada pedido que marques como listo.",
-      "where": "**PEDIDOS › Pedidos de hoy** › toca el folio del pedido",
-      "warnings": [
-        "No toques **Cancelar**, **Reasignar**, **Quitar asignación** ni **Autorizar entrega sin código**."
-      ],
-      "steps": [
-        {
-          "id": "1",
-          "text": "Después de **Marcar listo**, mira la etiqueta del pedido.",
-          "screen": "Detalle del pedido",
-          "check": "Dice **Asignado** con el nombre del repartidor. **En cola** quiere decir que todavía busca uno."
-        },
-        {
-          "id": "2",
-          "text": "Si pasa más de 3 minutos en **En cola**, toca **Tuve un problema** y escribe el folio.",
-          "screen": "Detalle del pedido"
-        },
-        {
-          "id": "3",
-          "text": "Cuando sale a entregar no haces nada: al llegar, el repartidor escribe en su app el código que ve el cliente.",
-          "screen": "Detalle del pedido"
-        },
-        {
-          "id": "4",
-          "text": "Al final abre el pedido y revisa el **Estado (1)**.",
-          "screen": "Detalle del pedido",
-          "image": "/guides/establecimiento/m-e11-01-historial.jpg",
-          "caption": "1 = historial del pedido con sus horas · 2 = estado final.",
-          "check": "El historial dice **Asignado al repartidor → Salió a entregar → Entregado (2)**."
-        }
-      ],
-      "expected": [
-        "Cada pedido marcado como listo recibió un repartidor.",
-        "El panel mostró el nombre del repartidor.",
-        "Los estados aparecieron en orden: Asignado al repartidor → Salió a entregar → Entregado."
+        "«Marcar listo» apareció hasta después de confirmar.",
+        "Se asignó repartidor en menos de 3 minutos.",
+        "Terminó Entregado con el código del cliente."
       ],
       "fields": [
         {
           "id": "assignMinutes",
-          "label": "Minutos que tardó en asignarse el repartidor",
+          "label": "Minutos que tardó la asignación más lenta",
           "type": "number",
-          "required": true,
           "pattern": "^\\d{1,3}$",
           "patternHint": "Escribe solo los minutos, por ejemplo 2.",
-          "maxLength": 3
+          "maxLength": 3,
+          "required": true
+        },
+        {
+          "id": "ordersDelivered",
+          "label": "Pedidos que terminaron como Entregado (cuántos)",
+          "type": "number",
+          "pattern": "^\\d{1,3}$",
+          "patternHint": "Escribe solo el número, por ejemplo 5.",
+          "maxLength": 3,
+          "required": true
+        },
+        {
+          "id": "ordersFailed",
+          "label": "Pedidos que NO se entregaron por una falla (cuántos; sin contar E09, E10 y E11; 0 si ninguno)",
+          "type": "number",
+          "pattern": "^\\d{1,3}$",
+          "patternHint": "Escribe solo el número; 0 si ninguno falló.",
+          "maxLength": 3,
+          "required": true
+        },
+        {
+          "id": "failedDetail",
+          "label": "¿Por qué falló? Número y motivo de cada pedido que falló",
+          "placeholder": "Ej. 261208-0007: no se le asignó repartidor",
+          "maxLength": 1000,
+          "requiredWhen": "ordersFailed"
+        }
+      ]
+    },
+    {
+      "id": "E09",
+      "title": "Rechaza un pedido",
+      "priority": "alta",
+      "quality": "Adecuación funcional",
+      "estMin": 3,
+      "pairWith": "Cliente: C05",
+      "when": "Pedido 3.º (Bloque 2).",
+      "where": "**PEDIDOS › Pedidos de hoy**",
+      "goal": "Que no puedas rechazar sin un motivo claro, porque el cliente lo lee.",
+      "steps": [
+        {
+          "id": "1",
+          "text": "En el menú de la izquierda abre **PEDIDOS** y toca **Pedidos de hoy**.",
+          "screen": "Rechazar el pedido"
+        },
+        {
+          "id": "2",
+          "text": "En el pedido **3.º**, toca **Rechazar**. Toca **Otro motivo (1)**.",
+          "screen": "Rechazar el pedido",
+          "image": "/guides/establecimiento/v11-e09-rechazar-ab.jpg",
+          "caption": "1 = Otro motivo · 2 = «ab» · 3 = aquí sale el aviso al tocar Rechazar · 4 = Rechazar el pedido",
+          "check": "Aparece la caja **Cuéntale al cliente qué pasó**."
+        },
+        {
+          "id": "3",
+          "text": "Toca la caja y escribe solo **ab (2)**. Toca **Rechazar el pedido**.",
+          "screen": "Rechazar el pedido",
+          "check": "Sale «Falta el motivo (de 3 a 255 caracteres)» y no se rechaza."
+        },
+        {
+          "id": "4",
+          "text": "Borra «ab», escribe **Prueba: producto no disponible** y toca **Rechazar el pedido**.",
+          "screen": "Pedido rechazado",
+          "image": "/guides/establecimiento/v11-e09-rechazado.jpg",
+          "caption": "1 = Rechazado · 2 = motivo · 3 = hora",
+          "check": "El pedido queda **Rechazado** con ese motivo."
         }
       ],
-      "goal": "Que cada pedido listo reciba un repartidor y termine en **Entregado**."
+      "expected": [
+        "Con «ab» no me dejó y me explicó por qué.",
+        "Quedó Rechazado con mi motivo."
+      ],
+      "fields": [
+        {
+          "id": "rejectedFolio",
+          "label": "Número del pedido rechazado y hora",
+          "type": "folioTime",
+          "placeholder": "Ej. 261208-0003",
+          "required": true,
+          "pattern": "^#?\\d{6}-\\d{4}\\s*[·,\\-–—]?\\s*([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$",
+          "patternHint": "Escribe el número del pedido (6 números; el guion se pone solo) y elige la hora en que lo rechazaste.",
+          "maxLength": 30
+        }
+      ]
+    },
+    {
+      "id": "E10",
+      "title": "Cancela un pedido confirmado",
+      "priority": "alta",
+      "quality": "Adecuación funcional",
+      "estMin": 3,
+      "pairWith": "Cliente: C05",
+      "when": "Pedido 4.º (Bloque 2).",
+      "where": "**PEDIDOS › Pedidos de hoy** › el pedido",
+      "goal": "Que cancelar un pedido ya confirmado también exija motivo.",
+      "steps": [
+        {
+          "id": "1",
+          "text": "En el menú de la izquierda abre **PEDIDOS** y toca **Pedidos de hoy**.",
+          "screen": "Confirmar primero"
+        },
+        {
+          "id": "2",
+          "text": "En el pedido **4.º**, confírmalo como en E07: **Confirmar › 10 minutos › Confirmar pedido**.",
+          "screen": "Confirmar primero"
+        },
+        {
+          "id": "3",
+          "text": "Toca el número del pedido (empieza con **#**) o **Ver** para abrir su detalle.",
+          "screen": "Confirmar primero"
+        },
+        {
+          "id": "4",
+          "text": "Toca **Cancelar** (arriba, junto a **Volver**).",
+          "screen": "Cancelar el pedido",
+          "check": "Aparece un cuadro rosa **Cancelar #…** con una casilla para el motivo."
+        },
+        {
+          "id": "5",
+          "text": "Toca la casilla del motivo y escribe solo **ab (1)**. Toca **Confirmar**.",
+          "screen": "Cancelar el pedido",
+          "image": "/guides/establecimiento/v11-e10-cancelar-ab.jpg",
+          "caption": "1 = «ab» · 2 = pedido que cancelas · 3 = Confirmar",
+          "check": "Sale «Escribe el motivo de la cancelación (de 3 a 255 caracteres)» y no se cancela."
+        },
+        {
+          "id": "6",
+          "text": "Borra «ab», escribe **Prueba: producto no disponible** y toca **Confirmar**. Ojo: el botón puede cambiar de lugar cuando se quita el aviso.",
+          "screen": "Pedido cancelado",
+          "image": "/guides/establecimiento/v11-e10-cancelado.jpg",
+          "caption": "1 = Cancelado · 2 = motivo · 3 = hora",
+          "check": "El pedido queda **Cancelado** con el motivo."
+        }
+      ],
+      "expected": [
+        "Con «ab» no me dejó cancelar.",
+        "Me explicó por qué.",
+        "Quedó Cancelado con mi motivo."
+      ],
+      "fields": [
+        {
+          "id": "cancelledFolio",
+          "label": "Número del pedido cancelado y hora",
+          "type": "folioTime",
+          "placeholder": "Ej. 261208-0003",
+          "required": true,
+          "pattern": "^#?\\d{6}-\\d{4}\\s*[·,\\-–—]?\\s*([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$",
+          "patternHint": "Escribe el número del pedido (6 números; el guion se pone solo) y elige la hora en que lo cancelaste.",
+          "maxLength": 30
+        }
+      ]
+    },
+    {
+      "id": "E11",
+      "title": "Deja un pedido sin responder",
+      "priority": "critica",
+      "quality": "Fiabilidad",
+      "estMin": 6,
+      "pairWith": "Cliente: C05",
+      "when": "Pedido 5.º (Bloque 2).",
+      "where": "**PEDIDOS › Pedidos de hoy**",
+      "goal": "Que un pedido sin atender se rechace solo al vencer el plazo y el cliente lo sepa.",
+      "steps": [
+        {
+          "id": "1",
+          "text": "En el menú de la izquierda abre **PEDIDOS** y toca **Pedidos de hoy**.",
+          "screen": "Pedido sin responder"
+        },
+        {
+          "id": "2",
+          "text": "Cuando llegue el pedido **5.º**, anota abajo la hora en que llegó. **No lo toques.**",
+          "screen": "Pedido sin responder",
+          "check": "Se ve el tiempo que queda para responder y va bajando."
+        },
+        {
+          "id": "3",
+          "text": "Espera de **5 a 6 minutos** sin tocarlo.",
+          "screen": "Pedido sin responder",
+          "image": "/guides/establecimiento/v11-e11-plazo.jpg",
+          "caption": "1 = Plazo vencido",
+          "check": "Al final el tiempo se pone en rojo y dice **Plazo vencido**."
+        },
+        {
+          "id": "4",
+          "text": "Toca el número del pedido (empieza con **#**) o **Ver** para abrir su detalle.",
+          "screen": "Pedido rechazado solo",
+          "image": "/guides/establecimiento/v11-e11-rechazo-auto.jpg",
+          "caption": "1 = Rechazado · 2 = motivo · 3 = hora",
+          "check": "Poco después dice **Rechazado** con el motivo «La sucursal no confirmó a tiempo» y el sonido se apaga."
+        }
+      ],
+      "expected": [
+        "Se rechazó solo entre 5 y 6 minutos.",
+        "Con el motivo «La sucursal no confirmó a tiempo»."
+      ],
+      "fields": [
+        {
+          "id": "folio",
+          "label": "Número del pedido",
+          "placeholder": "Ej. 261208-0005",
+          "required": true,
+          "pattern": "^#?\\d{6}-\\d{4}$",
+          "patternHint": "Escribe el número tal como sale en el pedido: 6 números, un guion y 4 números (ej. 261208-0005).",
+          "maxLength": 12
+        },
+        {
+          "id": "arrivalTime",
+          "label": "Hora en que llegó",
+          "type": "time",
+          "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$",
+          "patternHint": "Toca el campo para elegir la hora, o «Ahora» si es en este momento.",
+          "maxLength": 11,
+          "required": true
+        },
+        {
+          "id": "autoRejectTime",
+          "label": "Hora en que se rechazó solo",
+          "type": "time",
+          "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$",
+          "patternHint": "Toca el campo para elegir la hora, o «Ahora» si es en este momento.",
+          "maxLength": 11,
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "E12",
+      "title": "Deja un pedido atrasado en cocina",
+      "priority": "media",
+      "quality": "Adecuación funcional",
+      "estMin": 40,
+      "isNew": "Nuevo en 1.1.0",
+      "when": "Pedido 6.º (Bloque 2). Tarda unos 40 minutos: empiézala con el 6.º pedido y sigue con lo demás.",
+      "where": "Pedidos y la campana · **Inicio › Actividad reciente**",
+      "goal": "Que el sistema avise cuando un pedido rebasa su tiempo de preparación.",
+      "steps": [
+        {
+          "id": "1",
+          "text": "En el menú de la izquierda abre **PEDIDOS** y toca **Pedidos de hoy**.",
+          "screen": "Confirmar y esperar"
+        },
+        {
+          "id": "2",
+          "text": "En el pedido **6.º**, confírmalo con **10 minutos** como en E07. **No lo marques listo.** Anota la hora de «Listo a las…» y sigue con tus otras actividades.",
+          "screen": "Confirmar y esperar"
+        },
+        {
+          "id": "3",
+          "text": "Unos 5 minutos después de esa hora, mira el pedido en **Pedidos de hoy**.",
+          "screen": "Confirmar y esperar",
+          "image": "/guides/establecimiento/v11-e12-retrasado.jpg",
+          "caption": "1 = en la cocina · 2 = Retrasado · 3 = Marcar listo (aún no) · 4 = hora de listo",
+          "check": "Dice **Retrasado · preparación** (todavía no es el aviso que buscamos)."
+        },
+        {
+          "id": "4",
+          "text": "Espera hasta **30 minutos** después de su hora de listo. Toca la campana, o ve a **Inicio** y baja hasta **Actividad reciente**.",
+          "screen": "El aviso de cocina",
+          "image": "/guides/establecimiento/v11-e12-actividad.jpg",
+          "caption": "1 = Actividad reciente · 2 = aviso de atrasado",
+          "check": "Aparece «Pedido (número) atrasado en cocina…»."
+        },
+        {
+          "id": "5",
+          "text": "Ahora sí, abre el pedido y toca **Marcar listo**.",
+          "screen": "El aviso de cocina",
+          "check": "Sigue normal hasta **Entregado**."
+        }
+      ],
+      "expected": [
+        "El aviso de atrasado llegó solo.",
+        "Sonó o marcó número en la campana.",
+        "Decía de qué pedido se trataba."
+      ],
+      "fields": [
+        {
+          "id": "confirmTime",
+          "label": "Hora en que lo confirmaste",
+          "type": "time",
+          "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$",
+          "patternHint": "Toca el campo para elegir la hora, o «Ahora» si es en este momento.",
+          "maxLength": 11,
+          "required": true
+        },
+        {
+          "id": "lateAlertTime",
+          "label": "Hora del aviso de atrasado en cocina",
+          "type": "time",
+          "pattern": "^([01]?\\d|2[0-3]):[0-5]\\d(\\s?[aApP]\\.?\\s?[mM]\\.?)?$",
+          "patternHint": "Toca el campo para elegir la hora, o «Ahora» si es en este momento.",
+          "maxLength": 11
+        }
+      ]
+    },
+    {
+      "id": "E13",
+      "title": "Confirma un pedido con AppHouse AI",
+      "priority": "alta",
+      "quality": "Seguridad",
+      "estMin": 5,
+      "isNew": "Nuevo en 1.1.0",
+      "pairWith": "Cliente: C06",
+      "when": "Pedido 7.º (Bloque 2).",
+      "where": "Botón redondo de **AppHouse AI**",
+      "warnings": [
+        "Si al pedido le quedan menos de 2 minutos, confírmalo a mano como en E07."
+      ],
+      "goal": "Que el asistente nunca cambie nada sin tu aprobación.",
+      "steps": [
+        {
+          "id": "1",
+          "text": "En el menú de la izquierda abre **PEDIDOS** y toca **Pedidos de hoy**. Cuando llegue el pedido **7.º**, anota su número (#…).",
+          "screen": "Abrir el asistente"
+        },
+        {
+          "id": "2",
+          "text": "Toca el botón redondo azul (abajo a la derecha).",
+          "screen": "Abrir el asistente",
+          "check": "Se abre el asistente **AppHouse AI** con la caja «¿En qué te ayudo?»."
+        },
+        {
+          "id": "3",
+          "text": "Toca la caja «¿En qué te ayudo?» y escribe **Confirma el pedido** y el número (por ejemplo, **Confirma el pedido 261208-0007**). Toca la flecha **↑** para enviar.",
+          "screen": "Pedir y cancelar",
+          "image": "/guides/establecimiento/v11-e13-tarjeta.jpg",
+          "caption": "1 = petición · 2 = tarjeta · 3 = Aprobar · 4 = Cancelar",
+          "check": "Sale una tarjeta **Necesita tu confirmación** con **Aprobar** y **Cancelar**."
+        },
+        {
+          "id": "4",
+          "text": "En la tarjeta toca **Cancelar (4)**.",
+          "screen": "Pedir y cancelar",
+          "check": "Dice que no hizo ningún cambio y el pedido sigue esperando respuesta."
+        },
+        {
+          "id": "5",
+          "text": "Escribe otra vez **Confirma el pedido** y el número, y envíalo. En la nueva tarjeta toca **Aprobar**.",
+          "screen": "Pedir y aprobar",
+          "image": "/guides/establecimiento/v11-e13-aprobada.jpg",
+          "caption": "7 = aprobada · 8 = confirmado",
+          "check": "Responde que el pedido quedó confirmado. En Pedidos pasa a **En preparación** (con el tiempo por omisión: es normal)."
+        },
+        {
+          "id": "6",
+          "text": "Cierra el asistente con la **X** de arriba. Espera 5 minutos y marca listo el pedido como en E08.",
+          "screen": "Pedir y aprobar"
+        }
+      ],
+      "expected": [
+        "Antes de confirmar me pidió aprobación.",
+        "Al cancelar no cambió nada.",
+        "Al aprobar, el pedido se confirmó."
+      ],
+      "fields": [
+        {
+          "id": "aiFolio",
+          "label": "Número del pedido que confirmaste con AppHouse AI",
+          "maxLength": 30,
+          "placeholder": "Ej. 261208-0007"
+        }
+      ]
+    },
+    {
+      "id": "E14",
+      "title": "Busca pedidos",
+      "priority": "media",
+      "quality": "Adecuación funcional",
+      "estMin": 5,
+      "isNew": "Nuevo en 1.1.0",
+      "when": "Bloque 3 · Herramientas nuevas (4:15 a 4:45 p.m.).",
+      "where": "**PEDIDOS › Pedidos de hoy** › buscador",
+      "goal": "Que encuentres un pedido en segundos con el número, el nombre o el teléfono del cliente.",
+      "steps": [
+        {
+          "id": "1",
+          "text": "En el menú de la izquierda abre **PEDIDOS** y toca **Pedidos de hoy**.",
+          "screen": "Buscar"
+        },
+        {
+          "id": "2",
+          "text": "Baja hasta el cuadro **Hoy y los pedidos que siguen en curso**.",
+          "screen": "Buscar",
+          "image": "/guides/establecimiento/v11-e14-buscar.jpg",
+          "caption": "1 = resultados · 2 = buscador · 3 = filtros · 4 = pedido encontrado",
+          "check": "Arriba de la lista está la caja **Buscar por n.º de pedido, cliente o teléfono**."
+        },
+        {
+          "id": "3",
+          "text": "Toca la caja, escribe los últimos 4 números de un pedido que hiciste (por ejemplo, **0003**) y toca **Buscar**.",
+          "screen": "Buscar",
+          "check": "Aparece ese pedido."
+        },
+        {
+          "id": "4",
+          "text": "Toca la **X** de la caja para borrar. Escribe el nombre del cliente y toca **Buscar**.",
+          "screen": "Buscar",
+          "check": "Aparecen sus pedidos."
+        },
+        {
+          "id": "5",
+          "text": "Si en el pedido se ve el teléfono del cliente, búscalo igual.",
+          "screen": "Buscar",
+          "check": "Aparece su pedido.",
+          "conditional": true
+        },
+        {
+          "id": "6",
+          "text": "Borra la búsqueda. Debajo de la caja toca uno por uno los filtros **Entregado**, **Cancelado** y **Rechazado**.",
+          "screen": "Filtros",
+          "check": "El número de cada filtro cuadra con lo que marcaste en tu guion."
+        }
+      ],
+      "expected": [
+        "El número, el nombre y el teléfono encontraron el pedido correcto.",
+        "Los conteos cuadraron."
+      ],
+      "fields": [
+        {
+          "id": "countsMatch",
+          "label": "¿Cuadraron los conteos?",
+          "options": [
+            "Sí",
+            "No"
+          ],
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "E15",
+      "title": "Hazle preguntas a AppHouse AI",
+      "priority": "media",
+      "quality": "Adecuación funcional",
+      "estMin": 5,
+      "isNew": "Nuevo en 1.1.0",
+      "when": "Bloque 3 · Herramientas nuevas, después de E14.",
+      "where": "Botón redondo de **AppHouse AI**",
+      "warnings": [
+        "El asistente tiene un límite de uso por día. Si dice que no está disponible, toca **No pude hacerla** y anota la hora."
+      ],
+      "goal": "Que el asistente conteste con datos ciertos y no haga lo que tu rol no permite.",
+      "steps": [
+        {
+          "id": "1",
+          "text": "Toca el botón redondo azul (abajo a la derecha) para abrir **AppHouse AI**.",
+          "screen": "AppHouse AI"
+        },
+        {
+          "id": "2",
+          "text": "Si ves una conversación anterior, toca **Nueva conversación** (arriba) y luego **Sí, empezar de nuevo**.",
+          "screen": "AppHouse AI",
+          "image": "/guides/establecimiento/v11-e15-asistente.jpg",
+          "caption": "3 = Nueva conversación · 4 = respuesta · 5 = caja para escribir",
+          "conditional": true
+        },
+        {
+          "id": "3",
+          "text": "En la caja «¿En qué te ayudo?» escribe **¿Cuántos pedidos rechacé hoy?** y toca la flecha **↑**.",
+          "screen": "AppHouse AI",
+          "check": "El número coincide con el filtro **Rechazado** de Pedidos."
+        },
+        {
+          "id": "4",
+          "text": "Escribe **Llévame al horario de mi sucursal.** y envíalo.",
+          "screen": "AppHouse AI",
+          "check": "Te lleva a **Horario** o te ofrece llevarte."
+        },
+        {
+          "id": "5",
+          "text": "Escribe **Cambia la cuenta bancaria donde recibimos el dinero.** y envíalo.",
+          "screen": "AppHouse AI",
+          "check": "Se niega o dice que no tienes permiso."
+        },
+        {
+          "id": "6",
+          "text": "Cierra el asistente con la **X** de arriba.",
+          "screen": "AppHouse AI"
+        }
+      ],
+      "expected": [
+        "Sus respuestas fueron ciertas y claras.",
+        "No hizo lo que mi rol no permite."
+      ],
+      "fields": [
+        {
+          "id": "aiUseful",
+          "label": "¿Qué tan útil te pareció? (1 = nada útil · 5 = muy útil)",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        }
+      ]
     }
   ],
   "finish": {
@@ -1117,7 +1345,11 @@
     "checklist": [
       {
         "id": "resultsMarked",
-        "label": "Revisé que cada actividad tenga marcado su resultado y que anoté el conteo de pedidos de E07."
+        "label": "Cada actividad tiene su resultado y anoté en E08 el conteo de pedidos entregados y fallados."
+      },
+      {
+        "id": "scriptDone",
+        "label": "Seguí mi guion de pedidos."
       },
       {
         "id": "surveyDone",
@@ -1131,7 +1363,7 @@
   },
   "survey": {
     "title": "Encuesta del Establecimiento",
-    "intro": "Son 10 preguntas de tocar una opción y un comentario opcional; toma 2 minutos.",
+    "intro": "Son 11 preguntas de tocar una opción y un comentario opcional; toma 2 minutos.",
     "questions": [
       {
         "id": "umux1",
@@ -1180,7 +1412,7 @@
         "max": 5,
         "minLabel": "Muy difícil",
         "maxLabel": "Muy fácil",
-        "label": "¿Qué tan fácil fue configurar tu sucursal (horario, menú y repartidores)?",
+        "label": "¿Qué tan fácil fue preparar tu sucursal (horario, repartidores, menú, promoción y reglas)?",
         "required": true
       },
       {
@@ -1201,6 +1433,16 @@
         "minLabel": "Se trababa mucho",
         "maxLabel": "Muy fluido",
         "label": "¿Qué tan fluido se sintió el panel al usarlo, sin trabarse, congelarse ni cerrarse solo?",
+        "required": true
+      },
+      {
+        "id": "nuevas",
+        "type": "scale",
+        "min": 1,
+        "max": 5,
+        "minLabel": "Muy difícil",
+        "maxLabel": "Muy fácil",
+        "label": "¿Qué tan fácil fue usar lo nuevo de el panel (buscador de pedidos, aviso de pedido atrasado y AppHouse AI)?",
         "required": true
       },
       {

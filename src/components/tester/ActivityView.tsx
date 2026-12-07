@@ -214,6 +214,11 @@ export default function ActivityView({
       </div>
       <h1 className={"line-clamp-2 text-lg font-bold leading-tight" + dk("lg:mt-1 lg:text-[26px] lg:[@media(max-height:760px)]:mt-0 lg:[@media(max-height:760px)]:text-xl")}>
         <span className="text-teal-ink">{activity.id}</span> · {activity.title}
+        {activity.isNew && (
+          <span className="ml-2 inline-block rounded-full bg-amber-100 px-2 py-0.5 align-middle text-xs font-semibold text-amber-900" data-testid="new-badge">
+            {activity.isNew}
+          </span>
+        )}
       </h1>
       {parts.list.length > 1 && parts.of(screens[pos].steps[0].id) && (
         <p className={"mt-0.5 text-xs font-semibold text-brand-700" + dk("lg:mt-1 lg:text-base")} data-testid="part-indicator">
@@ -670,7 +675,7 @@ export default function ActivityView({
       )}
       {screen.steps[0].screen && (screens.length > 1 || pos === 0) && (
         <p className={"border-b border-slate-100 bg-slate-50 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600" + dk("lg:px-6")} data-testid="screen-title">
-          En el panel: <span className="normal-case tracking-normal text-slate-900">{screen.steps[0].screen}</span>
+          Pantalla: <span className="normal-case tracking-normal text-slate-900">{screen.steps[0].screen}</span>
         </p>
       )}
       <ol data-steps={`${activity.id}-${pos}`} className="divide-y divide-slate-100">
