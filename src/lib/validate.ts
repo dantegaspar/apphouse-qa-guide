@@ -8,7 +8,7 @@
  */
 import type { FieldDef, SurveyQuestion } from "./types";
 import { daysError, folioTimeError, timeError, timeRangeError } from "./time-fields";
-import { COURIER_NA, COURIER_RATING } from "./courier";
+import { COURIER_ANSWER_IDS, COURIER_FORM, COURIER_NA, COURIER_RATING, itemId, itemNeedsOrders, noOrders, type CourierAnswer } from "./courier";
 
 export type FieldErrors = Record<string, string>;
 
@@ -329,18 +329,54 @@ export const COURIER_RULES = {
   name: { min: 2, max: 80 },
   comment: { max: 2000 },
   issue: { min: 3, max: 1000 },
+  text: { max: 1000 },
   maxIssues: 30,
 } as const;
 
 export const courierNameError = (v: unknown) => textError(v, { ...COURIER_RULES.name, required: true, label: "tu nombre" });
 export const courierCommentError = (v: unknown) => textError(v, { ...COURIER_RULES.comment, label: "tu comentario" });
 export const courierIssueError = (v: unknown) => textError(v, { ...COURIER_RULES.issue, required: true, label: "qué pasó" });
+export const courierEmailError = (v: unknown) => emailError(v, { required: true, label: "el correo con el que entraste a la app" });
 /** Carita 1–5; con `allowNa`, también «no aplica» (COURIER_NA). */
 export const courierAnswerError = (v: unknown, allowNa = false): string | null =>
-  allowNa && v === COURIER_NA ? null : intError(v, 1, 5) ? "Toca una carita." : null;
+  allowNa && v === COURIER_NA ? null : intError(v, 1, 5) ? "Elige una opción." : null;
 /** Calificación 0–10 (COURIER_RATING). */
 export const courierRatingError = (v: unknown): string | null =>
   intError(v, COURIER_RATING.min, COURIER_RATING.max) ? "Toca un número del 0 al 10." : null;
+
+/**
+ * Revisa todas las respuestas de la encuesta (COURIER_FORM). Devuelve los errores por pregunta
+ * (`answers.<id>`) y las respuestas limpias para guardar. Si no le asignaron pedidos (pregunta 1 = "0"),
+ * las preguntas de pedidos se guardan como COURIER_NA sin importar lo que traigan.
+ * Con `strict`, una llave desconocida es error (servidor); sin él, se ignora (borradores viejos).
+ */
+export function courierAnswersCheck(raw: Record<string, unknown>, strict = false) {
+  const errors: FieldErrors = {};
+  const clean: Record<string, CourierAnswer> = {};
+  if (strict) for (const k of Object.keys(raw)) if (!COURIER_ANSWER_IDS.has(k)) errors[`answers.${k.slice(0, 64)}`] = "Esta pregunta no existe.";
+  const skip = noOrders(raw);
+  for (const it of COURIER_FORM) {
+    const id = itemId(it);
+    const v = raw[id];
+    if (skip && itemNeedsOrders(it)) {
+      clean[id] = COURIER_NA;
+      continue;
+    }
+    let e: string | null = null;
+    if (it.kind === "faces") e = courierAnswerError(v);
+    else if (it.kind === "rating") e = courierRatingError(v);
+    else if (it.kind === "choice") e = typeof v === "string" && it.q.options.some((o) => o.value === v) ? null : "Elige una opción.";
+    else {
+      e = textError(v, { ...COURIER_RULES.text, label: "tu respuesta" });
+      if (!e && typeof v === "string" && v.trim()) clean[id] = v.trim();
+      if (e) errors[`answers.${id}`] = e;
+      continue;
+    }
+    if (e) errors[`answers.${id}`] = e;
+    else clean[id] = v as CourierAnswer;
+  }
+  return { errors, clean };
+}
 
 /* ---------- Utilidades ---------- */
 

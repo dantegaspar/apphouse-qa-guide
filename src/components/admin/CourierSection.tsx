@@ -1,8 +1,8 @@
 import { deviceSummary, fmtDate, isImage, parseRec } from "@/lib/admin-data";
 import PhotoGallery from "@/components/admin/PhotoGallery";
 import { TriangleAlert } from "lucide-react";
-import { COURIER_QUESTIONS, COURIER_RATING, FACES } from "@/lib/courier";
-import { answerOf, courierStats, isCourierNa, loadCourier, ratingOf } from "@/lib/courier-data";
+import { COURIER_CHOICES, COURIER_LEGACY_QUESTIONS, COURIER_ORDERS, COURIER_QUESTIONS, COURIER_RATING, COURIER_TEXTS, FACES, type ChoiceTone } from "@/lib/courier";
+import { answerOf, choiceLabel, courierStats, isCourierNa, loadCourier, ratingOf } from "@/lib/courier-data";
 import { FaceIcon } from "@/components/courier/FaceIcon";
 import { ExportButton } from "@/components/admin/ExportButton";
 import VerdictScope from "@/components/admin/VerdictScope";
@@ -15,6 +15,9 @@ const COURIER_EXPORTS: [string, string][] = [
   ["courier", "Repartidores (CSV)"],
   ["courier_issues", "Repartidores - fallas (CSV)"],
 ];
+/** Color de cada opción según su tono (tablas y gráficas). */
+const TONE_COLORS: Record<ChoiceTone, string> = { good: COLORS.good, mid: COLORS.neutral, bad: COLORS.critical, neutral: "#94a3b8" };
+const TONE_TEXT: Record<ChoiceTone, string> = { good: "text-emerald-700", mid: "text-amber-700", bad: "text-rose-700", neutral: "text-slate-600" };
 const avgText = (v: number | null) => (v === null ? "—" : fmt(v, 1));
 /** Cuántas encuestas se listan en /admin (las más recientes). */
 const RECENT = 30;
@@ -91,7 +94,7 @@ export function CourierAdminSection() {
                   <span className="sr-only">{f.label}</span>
                 </th>
               ))}
-              <th className="px-2 py-2 text-center normal-case" title="No me tocó / No llegué a esta parte (no cuenta en el promedio)">No aplica</th>
+              <th className="px-2 py-2 text-center normal-case" title="No le asignaron pedidos (o, en encuestas anteriores, «No me tocó»): no cuenta en el promedio">No aplica</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -103,6 +106,34 @@ export function CourierAdminSection() {
                   <td key={i} title={q.faces[i]} className={`px-2 py-2 text-center ${c ? "font-semibold" : "text-slate-300"}`}>{c}</td>
                 ))}
                 <td className={`px-2 py-2 text-center ${q.naCount ? "font-semibold text-slate-600" : "text-slate-300"}`}>{q.naCount}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+        <table className="w-full min-w-[560px] text-left text-sm" data-testid="courier-choices">
+          <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+            <tr>
+              <th className="px-3 py-2">Pregunta de opción (informativa)</th>
+              <th className="px-3 py-2">Respuestas</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {stats.choices.map((q) => (
+              <tr key={q.id}>
+                <td className="px-3 py-2">{q.label}</td>
+                <td className="px-3 py-2">
+                  <span className="flex flex-wrap gap-x-3 gap-y-1">
+                    {q.options.map((o, i) => (
+                      <span key={o.value} className={q.counts[i] ? `font-semibold ${TONE_TEXT[o.tone]}` : "text-slate-400"}>
+                        {o.label}: {q.counts[i]}
+                      </span>
+                    ))}
+                    {q.naCount > 0 && <span className="text-slate-500">No aplica: {q.naCount}</span>}
+                  </span>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -125,19 +156,31 @@ export function CourierAdminSection() {
               <li key={f.id} className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200" data-testid="courier-row">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                   <span className="font-semibold text-slate-900">{f.name}</span>
+                  {f.email && <span className="text-slate-600">{f.email}</span>}
                   {f.phone && <span className="text-slate-600">{f.phone}</span>}
                   <span className="text-slate-500">{deviceSummary(parseRec(f.device))}</span>
                   <span className="ml-auto text-xs text-slate-500">{fmtDate(f.created_at)}</span>
                 </div>
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-700">
-                  {COURIER_QUESTIONS.map((q) => {
+                  {[COURIER_ORDERS, ...COURIER_CHOICES].map((q) => {
+                    const label = choiceLabel(q, ans);
+                    if (!label) return null;
+                    const tone = q.options.find((o) => o.value === ans[q.id])?.tone ?? "neutral";
+                    return (
+                      <span key={q.id} title={q.label}>
+                        {q.short}: <span className={TONE_TEXT[tone]}>{label}</span>
+                      </span>
+                    );
+                  })}
+                  {[...COURIER_QUESTIONS, ...COURIER_LEGACY_QUESTIONS].map((q) => {
                     const v = answerOf(ans, q.id);
                     if (isCourierNa(ans, q.id))
                       return (
                         <span key={q.id} title={q.label}>
-                          {q.short}: <span className="text-slate-500">No le tocó</span>
+                          {q.short}: <span className="text-slate-500">No aplica</span>
                         </span>
                       );
+                    if (!v && !(q.id in ans) && COURIER_LEGACY_QUESTIONS.includes(q)) return null;
                     return (
                       <span key={q.id} title={q.label}>
                         {q.short}: {v ? <FaceIcon value={v} className="-mt-0.5 h-4 w-4 align-middle" /> : "—"} <span className="text-slate-500">{v ? q.faces[v - 1] : ""}</span>
@@ -150,6 +193,13 @@ export function CourierAdminSection() {
                     </span>
                   )}
                 </div>
+                {COURIER_TEXTS.map((q) =>
+                  typeof ans[q.id] === "string" && ans[q.id] ? (
+                    <p key={q.id} className="mt-2 whitespace-pre-wrap text-sm text-slate-800">
+                      <span className="text-slate-500">{q.short}:</span> “{String(ans[q.id])}”
+                    </p>
+                  ) : null
+                )}
                 {f.comment && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-800">“{f.comment}”</p>}
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                   <span>¿Cuenta para el veredicto?</span>
@@ -217,7 +267,7 @@ export function CourierChartsSection() {
           <ChartCard
             className="mt-4"
             title="Promedio por pregunta"
-            subtitle="De 1 (la peor carita) a 5 (la mejor). «No me tocó» no cuenta."
+            subtitle="De 1 (la peor carita) a 5 (la mejor). «No aplica» (sin pedidos) no cuenta."
             table={{ head: ["Pregunta", "Promedio", "Respuestas", "No aplica"], rows: s.questions.map((q) => [q.label, avgText(q.avg), q.n, q.naCount]) }}
           >
             <Bars
@@ -234,11 +284,11 @@ export function CourierChartsSection() {
                 title={q.label}
                 subtitle={
                   (q.n ? `Promedio ${avgText(q.avg)} de 5 · ${q.n} respuesta${q.n === 1 ? "" : "s"}` : "Sin respuestas") +
-                  (q.naCount ? ` · No le tocó: ${q.naCount}` : "")
+                  (q.naCount ? ` · No aplica: ${q.naCount}` : "")
                 }
                 table={{
                   head: ["Carita", "Respuestas"],
-                  rows: [...q.counts.map((c, i) => [`${i + 1} · ${q.faces[i]}`, c]), ...(q.naCount ? [["No me tocó", q.naCount]] : [])],
+                  rows: [...q.counts.map((c, i) => [`${i + 1} · ${q.faces[i]}`, c]), ...(q.naCount ? [["No aplica", q.naCount]] : [])],
                 }}
               >
                 {q.n === 0 ? (
@@ -261,6 +311,26 @@ export function CourierChartsSection() {
                       <span>{q.faces[4]}</span>
                     </div>
                   </>
+                )}
+              </ChartCard>
+            ))}
+          </div>
+          <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {s.choices.map((q) => (
+              <ChartCard
+                key={q.id}
+                title={q.label}
+                subtitle={`${q.n} respuesta${q.n === 1 ? "" : "s"}${q.naCount ? ` · No aplica: ${q.naCount}` : ""} · informativa`}
+                table={{ head: ["Opción", "Respuestas"], rows: [...q.options.map((o, i) => [o.label, q.counts[i]]), ...(q.naCount ? [["No aplica", q.naCount]] : [])] }}
+              >
+                {q.n === 0 ? (
+                  <Empty />
+                ) : (
+                  <Bars
+                    max={Math.max(...q.counts, 1)}
+                    format={(n) => fmt(n)}
+                    rows={q.options.map((o, i) => ({ key: o.value, label: o.label, aria: `${o.label}: ${q.counts[i]}`, value: q.counts[i], color: TONE_COLORS[o.tone] }))}
+                  />
                 )}
               </ChartCard>
             ))}

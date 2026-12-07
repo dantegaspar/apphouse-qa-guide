@@ -3,7 +3,7 @@ import { endCause, isLogisticsCause } from "./end-causes";
 import { getDb } from "./db";
 import { GUIDES } from "./guides";
 import { answerOf, loadCourier } from "./courier-data";
-import { COURIER_QUESTIONS } from "./courier";
+import { COURIER_LEGACY_QUESTIONS, COURIER_QUESTIONS } from "./courier";
 import { parseRec } from "./admin-data";
 import { BUG_TYPES, LEGACY_SEVERITY, PRIORITIES, SEVERITIES, TRIAGE, type BugType, type Guide, type OrderRow, type Priority, type Severity } from "./types";
 
@@ -537,7 +537,7 @@ export function computeVerdict(round = viewRoundId()): Verdict {
     };
   });
 
-  // Repartidores (formulario aparte, caritas 1–5). answerOf descarta «No me tocó» ("na"): no cuenta en el promedio.
+  // Repartidores (formulario aparte, caritas 1–5). answerOf descarta «no aplica» ("na", sin pedidos): no cuenta en el promedio.
   const { feedback: allFeedback, issues: allCIssues } = loadCourier(round);
   // Encuestas excluidas por Mesa de control (problema ajeno al desarrollo, p. ej. el correo nunca llegó).
   const feedback = allFeedback.filter((f) => f.verdict_scope !== "excluir");
@@ -545,7 +545,8 @@ export function computeVerdict(round = viewRoundId()): Verdict {
   const cIssues = allCIssues.filter((i) => feedback.some((f) => f.id === i.feedback_id));
   const vals = feedback.flatMap((f) => {
     const a = parseRec(f.answers);
-    return COURIER_QUESTIONS.map((q) => answerOf(a, q.id)).filter((v): v is number => v !== null);
+    // Caritas de la encuesta actual y, en rondas viejas, las que ya no se preguntan
+    return [...COURIER_QUESTIONS, ...COURIER_LEGACY_QUESTIONS].map((q) => answerOf(a, q.id)).filter((v): v is number => v !== null);
   });
   const courierScore = vals.length ? ((vals.reduce((s, v) => s + v, 0) / vals.length - 1) / 4) * 100 : null;
   const courierCriterion: Criterion | null = allFeedback.length

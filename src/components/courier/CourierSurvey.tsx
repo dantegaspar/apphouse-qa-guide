@@ -2,25 +2,29 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   ALLOWED_PHOTO_TYPES,
-  COURIER_NA,
-  COURIER_NA_LABEL,
-  COURIER_QUESTIONS,
+  COURIER_FORM,
   COURIER_RATING,
   FACES,
   guessPhotoMime,
+  itemId,
+  itemNeedsOrders,
+  noOrders,
   ROUND_CLOSED,
   type CourierAnswer,
+  type CourierChoice,
+  type CourierQuestion,
+  type CourierText,
 } from "@/lib/courier";
 import {
   COURIER_RULES,
-  courierAnswerError,
+  courierAnswersCheck,
   courierCommentError,
+  courierEmailError,
   courierIssueError,
   courierNameError,
-  courierRatingError,
   phoneError,
   type FieldErrors,
 } from "@/lib/validate";
@@ -30,7 +34,7 @@ import { Confetti, motion, Sparkles, staggerItem, staggerList, useReducedMotion 
 import { clearPhotos, deletePhoto, getPhoto, putPhoto } from "./photos";
 import { FaceIcon } from "./FaceIcon";
 import { HappyCat } from "@/components/HappyCat";
-import { Camera, Check, ChevronDown, CircleCheck, ImageOff, Mic, Plus, Trash2, TriangleAlert, WifiOff } from "lucide-react";
+import { Camera, Check, ChevronDown, CircleCheck, Clock, ImageOff, Mic, Plus, Trash2, TriangleAlert, WifiOff } from "lucide-react";
 
 /**
  * Encuesta para repartidores: una sola pantalla, botones grandes y palabras sencillas.
@@ -43,6 +47,8 @@ type Draft = {
   id: string;
   token: string;
   name: string;
+  /** Correo con el que entró a la app (para cruzar sus respuestas con lo que registró el sistema). */
+  email: string;
   phone: string;
   answers: Record<string, CourierAnswer>;
   comment: string;
@@ -63,12 +69,13 @@ function newToken() {
   crypto.getRandomValues(a);
   return Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
 }
-const newDraft = (): Draft => ({ id: uid(), token: newToken(), name: "", phone: "", answers: {}, comment: "", issues: [] });
+const newDraft = (): Draft => ({ id: uid(), token: newToken(), name: "", email: "", phone: "", answers: {}, comment: "", issues: [] });
 
 function loadDraft(): Draft | null {
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || "null") as Draft | null;
-    return d && typeof d.id === "string" && typeof d.token === "string" && Array.isArray(d.issues) ? d : null;
+    // Borradores de antes del 7-dic-2026 no tenían correo
+    return d && typeof d.id === "string" && typeof d.token === "string" && Array.isArray(d.issues) ? { ...d, email: d.email ?? "" } : null;
   } catch {
     return null;
   }
@@ -130,20 +137,21 @@ function validateDraft(d: Draft): FieldErrors {
   const e: FieldErrors = {};
   const name = courierNameError(d.name);
   if (name) e.name = name;
+  const email = courierEmailError(d.email);
+  if (email) e.email = email;
   const phone = phoneError(d.phone);
   if (phone) e.phone = phone;
   const comment = courierCommentError(d.comment);
   if (comment) e.comment = comment;
-  for (const q of COURIER_QUESTIONS) {
-    const a = courierAnswerError(d.answers[q.id], q.na);
-    if (a) e[`answers.${q.id}`] = a;
-  }
-  const r = courierRatingError(d.answers[COURIER_RATING.id]);
-  if (r) e[`answers.${COURIER_RATING.id}`] = r;
-  return e;
+  return { ...e, ...courierAnswersCheck(d.answers).errors };
 }
 
-/** Enfoca (y muestra) el elemento; para las preguntas, la primera carita. */
+/** Número que ve el repartidor («Pregunta N») de cada respuesta. */
+const NUMBER = new Map(COURIER_FORM.map((it, i) => [itemId(it), i + 1]));
+/** «2», «2 y 4», «2, 4 y 6». */
+const joinNums = (ns: number[]) => (ns.length < 2 ? String(ns[0] ?? "") : `${ns.slice(0, -1).join(", ")} y ${ns[ns.length - 1]}`);
+
+/** Enfoca (y muestra) el elemento; para las preguntas, la primera opción. */
 function focusField(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -206,31 +214,6 @@ function RetryWhenOnline({ onRetry }: { onRetry: () => void }) {
     };
   }, []);
   return null;
-}
-
-/** Cómo tomar captura de pantalla según el sistema del celular. */
-function CaptureHint({ os }: { os?: string }) {
-  const ios = /^iOS/.test(os ?? "");
-  const android = /^Android/.test(os ?? "");
-  return (
-    <p className="mt-2 text-sm text-slate-600">
-      {ios ? (
-        <>
-          Para tomar una foto de la pantalla, aprieta al mismo tiempo el botón de <b>subir volumen</b> y el <b>botón lateral</b>.
-        </>
-      ) : android ? (
-        <>
-          Para tomar una foto de la pantalla, aprieta al mismo tiempo el botón de <b>bajar volumen</b> y el de <b>encendido</b>.
-        </>
-      ) : (
-        <>
-          Para tomar una foto de la pantalla: en Android aprieta <b>bajar volumen + encendido</b>; en iPhone, <b>subir volumen + botón
-          lateral</b>.
-        </>
-      )}{" "}
-      La foto es opcional.
-    </p>
-  );
 }
 
 async function uploadPhoto(feedbackId: string, token: string, issueId: string, photoId: string, file: Blob, name: string) {
@@ -298,7 +281,6 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
       <ThankYou
         sent={sent}
         maxUploadMb={maxUploadMb}
-        os={String(device.os ?? "")}
         onIssueSent={() => setSent({ ...sent, issues: sent.issues + 1 })}
         onAgain={async (carry) => {
           const next = newDraft();
@@ -331,26 +313,40 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
   const errs: FieldErrors = { ...validateDraft(draft), ...serverErrors };
   /** Error visible de un campo: tras intentar enviar, al salir del campo, o si lo marcó el servidor. */
   const shown = (k: string) => (showErrors || touched[k] || k in serverErrors ? errs[k] : undefined);
-  const ratingKey = `answers.${COURIER_RATING.id}`;
-  const missing = [...COURIER_QUESTIONS.filter((q) => errs[`answers.${q.id}`]), ...(errs[ratingKey] ? [COURIER_RATING] : [])];
-  const problems: string[] = [];
-  if (errs.name) problems.push(errs.name);
-  if (errs.phone) problems.push(errs.phone);
-  if (missing.length)
-    problems.push(
-      missing.length === 1 ? "Te falta 1 pregunta." : `Te faltan ${missing.length} preguntas. Contesta cada una.`
-    );
-  if (errs.comment) problems.push(errs.comment);
-  if (editing && editorDirty) problems.push("Tienes un problema sin guardar. Toca «Guardar problema» o «Cancelar».");
+  const skipOrders = noOrders(draft.answers);
+  /** Preguntas sin contestar (número que ve el repartidor), en orden. */
+  const missingIds = COURIER_FORM.filter((it) => it.kind !== "text" && errs[`answers.${itemId(it)}`]).map(itemId);
+  const missingNums = missingIds.map((id) => NUMBER.get(id)!);
+  /** Lo que falta, con el campo al que lleva tocar cada línea. */
+  const problems: { text: string; target: string }[] = [];
+  if (errs.name) problems.push({ text: errs.name, target: "c-name-input" });
+  if (errs.email) problems.push({ text: errs.email, target: "c-email-input" });
+  if (errs.phone) problems.push({ text: errs.phone, target: "c-phone-input" });
+  if (missingNums.length)
+    problems.push({
+      text:
+        missingNums.length === 1
+          ? `Te falta la pregunta ${missingNums[0]}.`
+          : missingNums.length <= 6
+            ? `Te faltan las preguntas ${joinNums(missingNums)}.`
+            : `Te faltan ${missingNums.length} preguntas, empezando por la ${missingNums[0]}.`,
+      target: `q-${missingIds[0]}`,
+    });
+  for (const it of COURIER_FORM)
+    if (it.kind === "text" && errs[`answers.${it.q.id}`])
+      problems.push({ text: `Pregunta ${NUMBER.get(it.q.id)}: ${errs[`answers.${it.q.id}`]}`, target: `q-${it.q.id}-input` });
+  if (errs.comment) problems.push({ text: errs.comment, target: "c-issues" });
+  if (editing && editorDirty)
+    problems.push({ text: "Tienes un problema sin agregar. Toca «Agregar a mi encuesta» o «Cancelar».", target: "c-issues" });
 
-  /** Id del primer elemento con error, en el orden de la pantalla. */
+  /** Id del primer elemento con error, en el orden de la pantalla (errores que manda el servidor). */
   const firstError = (e: FieldErrors) => {
     if (e.name) return "c-name-input";
+    if (e.email) return "c-email-input";
     if (e.phone) return "c-phone-input";
-    const q = COURIER_QUESTIONS.find((x) => e[`answers.${x.id}`]);
-    if (q) return `q-${q.id}`;
-    if (e[`answers.${COURIER_RATING.id}`]) return `q-${COURIER_RATING.id}`;
-    if (e.comment) return "c-comment-input";
+    const it = COURIER_FORM.find((x) => e[`answers.${itemId(x)}`]);
+    if (it) return `q-${itemId(it)}`;
+    if (e.comment) return "c-issues";
     const issue = Object.keys(e).find((k) => k.startsWith("issues"));
     if (issue || (editing && editorDirty)) return "c-issues";
     return null;
@@ -365,9 +361,11 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
         id: d.id,
         token: d.token,
         name: d.name,
+        email: d.email,
         phone: d.phone,
         device,
-        answers: d.answers,
+        // Sin llaves viejas (borradores de antes) y con «no aplica» en las de pedidos si no hubo pedidos
+        answers: courierAnswersCheck(d.answers).clean,
         comment: d.comment,
         issues: d.issues.map((i) => ({ id: i.id, description: i.description })),
       }),
@@ -393,10 +391,12 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
     setShowErrors(true);
     setSendError(null);
     if (problems.length) {
-      toast.error(problems.length === 1 ? problems[0] : "Revisa lo que está marcado en rojo.", { id: "courier-form", title: "Falta algo" });
-      const first = firstError(errs) ?? "c-issues";
-      // Espera a que se pinten los mensajes antes de mover el foco
-      requestAnimationFrame(() => focusField(first));
+      // La lista de lo que falta aparece justo arriba del botón: la página no se mueve a otro lado
+      requestAnimationFrame(() => {
+        const box = document.getElementById("c-problems");
+        box?.focus({ preventScroll: true });
+        box?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
       return;
     }
     let d = ref.current!;
@@ -448,6 +448,128 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
     }
   };
 
+  /** Caritas 1–5 de una pregunta: la palabra de cada opción va grande, la carita la acompaña. */
+  const renderFaces = (q: CourierQuestion) => {
+    const value = draft.answers[q.id];
+    return (
+      <div
+        role="radiogroup"
+        aria-labelledby={`q-${q.id}-label`}
+        aria-invalid={!!shown(`answers.${q.id}`)}
+        aria-describedby={shown(`answers.${q.id}`) ? `q-${q.id}-error` : undefined}
+        onKeyDown={(e) => radioKeys(e, (n) => choose(q.id, FACES[n].value))}
+        className="mt-3 grid grid-cols-5 gap-1.5"
+      >
+        {FACES.map((f, fi) => {
+          const on = value === f.value;
+          const faceLabel = q.faces[fi] ?? f.label;
+          const lit = on || typeof value !== "number";
+          return (
+            <motion.button
+              key={f.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={faceLabel}
+              tabIndex={on || (typeof value !== "number" && fi === 0) ? 0 : -1}
+              onClick={() => choose(q.id, f.value)}
+              whileHover={reduce ? undefined : { y: -3 }}
+              whileTap={reduce ? { opacity: 0.8 } : { scale: 0.9 }}
+              animate={on && !reduce ? { scale: [1, 1.1, 1.04] } : { scale: 1 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              className={`relative flex min-h-[92px] flex-col items-center justify-start rounded-2xl px-0.5 pb-2 pt-2.5 transition-[background-color,box-shadow] duration-200 ${FOCUS} ${
+                on ? "bg-brand-50 shadow-sm ring-[3px] ring-brand-600" : "bg-white ring-1 ring-slate-300"
+              }`}
+            >
+              <motion.span
+                className="relative inline-flex leading-none"
+                aria-hidden
+                animate={on ? (reduce ? { opacity: [0.4, 1] } : { y: [0, -10, 0, -4, 0], scale: [1, 1.2, 1, 1.06, 1] }) : undefined}
+                transition={{ duration: 0.6, ease: "easeOut" }}
+              >
+                <FaceIcon value={f.value} colored={lit} className={`h-8 w-8 ${lit ? "" : "text-slate-400"}`} strokeWidth={on ? 2.4 : 1.9} />
+                {on && <Sparkles count={8} radius={30} size={10} />}
+              </motion.span>
+              <span className={`mt-1.5 text-sm leading-tight ${on ? "font-bold text-brand-700" : "font-semibold text-slate-800"}`}>{faceLabel}</span>
+            </motion.button>
+          );
+        })}
+      </div>
+    );
+  };
+
+  /** Pregunta de opción: lista de botones grandes (o fila de números en «¿Cuántos pedidos…?»). */
+  const renderChoice = (q: CourierChoice) => {
+    const value = draft.answers[q.id];
+    return (
+      <div
+        role="radiogroup"
+        aria-labelledby={`q-${q.id}-label`}
+        aria-invalid={!!shown(`answers.${q.id}`)}
+        aria-describedby={shown(`answers.${q.id}`) ? `q-${q.id}-error` : undefined}
+        onKeyDown={(e) => radioKeys(e, (n) => choose(q.id, q.options[n].value))}
+        className={q.grid ? "mt-3 grid grid-cols-4 gap-2" : "mt-3 grid gap-2"}
+      >
+        {q.options.map((o, oi) => {
+          const on = value === o.value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              tabIndex={on || (!q.options.some((x) => x.value === value) && oi === 0) ? 0 : -1}
+              onClick={() => choose(q.id, o.value)}
+              data-testid={`q-${q.id}-${o.value}`}
+              className={`flex min-h-14 items-center rounded-2xl text-lg transition-colors active:scale-[0.98] ${FOCUS} ${
+                q.grid ? "justify-center px-1 text-center font-bold leading-tight" : "gap-3 px-4 py-3 text-left font-semibold leading-snug"
+              } ${on ? "bg-brand-50 text-brand-800 ring-[3px] ring-brand-600" : "bg-white text-slate-800 ring-1 ring-slate-300"}`}
+            >
+              {!q.grid && (
+                <span
+                  aria-hidden
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${on ? "bg-brand-600 text-white" : "ring-2 ring-slate-300"}`}
+                >
+                  {on && <Check className="h-4 w-4" strokeWidth={3} />}
+                </span>
+              )}
+              <span className={q.grid && o.label.length > 2 ? "text-base" : ""}>{o.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  };
+
+  /** Pregunta abierta y opcional. */
+  const renderText = (q: CourierText) => {
+    const v = typeof draft.answers[q.id] === "string" ? (draft.answers[q.id] as string) : "";
+    const bad = shown(`answers.${q.id}`);
+    return (
+      <>
+        <textarea
+          id={`q-${q.id}-input`}
+          aria-labelledby={`q-${q.id}-label`}
+          value={v}
+          onChange={(e) => choose(q.id, e.target.value)}
+          rows={3}
+          placeholder={q.placeholder}
+          maxLength={COURIER_RULES.text.max}
+          aria-invalid={!!bad}
+          className={`mt-3 w-full rounded-2xl border-0 bg-white px-4 py-3 text-lg ring-1 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 ${
+            bad ? "ring-2 ring-rose-500" : "ring-slate-300"
+          }`}
+        />
+        <Counter value={v} max={COURIER_RULES.text.max} />
+        {q.hint && <p className="mt-1 text-sm font-medium text-slate-600">{q.hint}</p>}
+      </>
+    );
+  };
+
+  /** Preguntas que se saltan sin pedidos: «3 a 10». */
+  const orderNums = COURIER_FORM.filter(itemNeedsOrders).map((it) => NUMBER.get(itemId(it))!);
+  const firstOrderItem = COURIER_FORM.find(itemNeedsOrders);
+
   return (
     <main className="mx-auto w-full max-w-xl flex-1 px-4 pb-10 pt-5">
       <header className="flex items-center gap-3">
@@ -456,18 +578,21 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
         </Link>
         <div>
           <h1 className="text-2xl font-bold leading-tight">Encuesta para repartidores</h1>
-          <p className="text-base text-slate-600">Son 2 minutos. Toca la carita que diga cómo te fue.</p>
+          <p className="mt-0.5 text-base text-slate-700" data-testid="survey-when">
+            Contesta esta encuesta <b>cuando termines la prueba</b>. Te toma unos 3 minutos.
+          </p>
         </div>
       </header>
-      <TodayGuide defaultOpen={!restored} />
+      <TodayGuide />
       {restored && (
         <p className="mt-3 rounded-xl bg-brand-50 px-4 py-2.5 text-sm text-brand-700">Guardamos lo que ya llevabas. Puedes seguir.</p>
       )}
 
-      {/* 1. Datos */}
+      {/* Datos */}
       <section id="c-name" className="mt-5 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-        <label className="block">
-          <span className="text-lg font-semibold">Tu nombre</span>
+        <h2 className="text-xl font-bold">Tus datos</h2>
+        <label className="mt-3 block">
+          <span className="text-lg font-semibold">Tu nombre y apellido</span>
           <input
             id="c-name-input"
             value={draft.name}
@@ -491,8 +616,40 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
           )}
         </label>
         <label className="mt-4 block">
+          <span className="text-lg font-semibold">Correo con el que entraste a la app</span>
+          <input
+            id="c-email-input"
+            value={draft.email}
+            onChange={(e) => update((d) => ({ ...d, email: e.target.value }))}
+            onBlur={() => draft.email && setTouched((t) => ({ ...t, email: true }))}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="next"
+            placeholder="Ej. juan@correo.com"
+            maxLength={200}
+            required
+            aria-invalid={!!shown("email")}
+            aria-describedby={shown("email") ? "c-email-error" : "c-email-help"}
+            className={`mt-2 w-full rounded-2xl border-0 bg-white px-4 py-4 text-lg ring-1 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 ${
+              shown("email") ? "ring-2 ring-rose-500" : "ring-slate-300"
+            }`}
+          />
+          {shown("email") ? (
+            <span id="c-email-error" className="mt-1 block text-base font-medium text-rose-700">
+              {shown("email")}
+            </span>
+          ) : (
+            <span id="c-email-help" className="mt-1 block text-sm text-slate-600">
+              Es el correo al que te llegó tu usuario. Así unimos tus respuestas con lo que hiciste en la prueba.
+            </span>
+          )}
+        </label>
+        <label className="mt-4 block">
           <span className="text-lg font-semibold">
-            Tu teléfono <span className="text-base font-normal text-slate-500">(si quieres)</span>
+            Tu teléfono <span className="text-base font-normal text-slate-600">(opcional: solo para llamarte si necesitamos revisar una falla)</span>
           </span>
           <input
             id="c-phone-input"
@@ -517,93 +674,71 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
           )}
         </label>
         {device.os && (
-          <p className="mt-3 text-sm text-slate-500" data-testid="device">
-            Tu celular: {[device.model, device.os, device.browser].filter(Boolean).join(" · ")}
+          <p className="mt-3 text-sm text-slate-600" data-testid="device">
+            Estás contestando desde: {deviceName(device)}.
           </p>
         )}
       </section>
 
-      {/* 2. Preguntas */}
-      <h2 className="mt-7 px-1 text-xl font-bold">¿Cómo te fue?</h2>
+      {/* Preguntas */}
+      <div className="mt-7 px-1">
+        <h2 className="text-xl font-bold">¿Cómo te fue en la prueba?</h2>
+        <p className="mt-1 text-base text-slate-700">Toca la opción que mejor describa tu experiencia en cada pregunta.</p>
+      </div>
       <motion.div {...staggerList()} className="mt-3 space-y-4">
-        {COURIER_QUESTIONS.map((q, i) => {
-          const value = draft.answers[q.id];
-          const bad = !!shown(`answers.${q.id}`);
+        {COURIER_FORM.map((it) => {
+          const id = itemId(it);
+          const n = NUMBER.get(id)!;
+          if (skipOrders && itemNeedsOrders(it)) {
+            if (it !== firstOrderItem) return null;
+            return (
+              <motion.p
+                key="skip-orders"
+                {...staggerItem(reduce)}
+                data-testid="skip-orders"
+                className="rounded-2xl bg-slate-100 px-4 py-3 text-base text-slate-700"
+              >
+                Como no te asignaron pedidos, te saltas las preguntas {orderNums[0]} a {orderNums[orderNums.length - 1]}.
+              </motion.p>
+            );
+          }
+          const bad = !!shown(`answers.${id}`);
+          const optional = it.kind === "text";
           return (
             <motion.section
-              key={q.id}
+              key={id}
               {...staggerItem(reduce)}
-              id={`q-${q.id}`}
-              data-testid={`q-${q.id}`}
-              className={`rounded-3xl bg-white p-4 shadow-sm ring-1 ${bad ? "ring-2 ring-rose-500" : "ring-slate-200"}`}
+              id={`q-${id}`}
+              data-testid={`q-${id}`}
+              tabIndex={-1}
+              className={`rounded-3xl bg-white p-4 shadow-sm ring-1 focus:outline-none ${bad ? "ring-2 ring-rose-500" : "ring-slate-200"}`}
             >
-              <h3 id={`q-${q.id}-label`} className="text-lg font-semibold leading-snug">
-                <span className="text-slate-500">{i + 1}.</span> {q.label}
+              <p className="text-sm font-bold uppercase tracking-wide text-brand-700">
+                Pregunta {n}
+                {optional && <span className="font-medium normal-case tracking-normal text-slate-500"> · opcional</span>}
+              </p>
+              <h3 id={`q-${id}-label`} className="mt-0.5 text-lg font-semibold leading-snug">
+                {it.kind === "rating" ? COURIER_RATING.label : it.q.label}
               </h3>
-              <div
-                role="radiogroup"
-                aria-labelledby={`q-${q.id}-label`}
-                aria-invalid={bad}
-                aria-describedby={bad ? `q-${q.id}-error` : undefined}
-                onKeyDown={(e) => radioKeys(e, (n) => choose(q.id, n === FACES.length ? COURIER_NA : FACES[n].value))}
-              >
-                <div className="mt-3 grid grid-cols-5 gap-1.5">
-                  {FACES.map((f, fi) => {
-                    const on = value === f.value;
-                    const faceLabel = q.faces[fi] ?? f.label;
-                    return (
-                      <motion.button
-                        key={f.value}
-                        type="button"
-                        role="radio"
-                        aria-checked={on}
-                        aria-label={faceLabel}
-                        tabIndex={on || (value === undefined && fi === 0) ? 0 : -1}
-                        onClick={() => choose(q.id, f.value)}
-                        whileHover={reduce ? undefined : { y: -3 }}
-                        whileTap={reduce ? { opacity: 0.8 } : { scale: 0.88 }}
-                        animate={on && !reduce ? { scale: [1, 1.14, 1.05] } : { scale: 1 }}
-                        transition={{ duration: 0.35, ease: "easeOut" }}
-                        className={`relative flex min-h-[84px] flex-col items-center justify-center rounded-2xl px-0.5 py-2 transition-[background-color,box-shadow] duration-200 ${FOCUS} ${
-                          on ? "bg-brand-50 shadow-sm ring-[3px] ring-brand-600" : "bg-white ring-1 ring-slate-300"
-                        }`}
-                      >
-                        <motion.span
-                          className="relative inline-flex leading-none"
-                          aria-hidden
-                          animate={on ? (reduce ? { opacity: [0.4, 1] } : { y: [0, -14, 0, -5, 0], rotate: [0, -14, 12, -6, 0], scale: [1, 1.3, 1, 1.08, 1] }) : undefined}
-                          transition={{ duration: 0.65, ease: "easeOut" }}
-                        >
-                          <FaceIcon value={f.value} colored={on || value === undefined || value === COURIER_NA} className={`h-10 w-10 ${on || value === undefined || value === COURIER_NA ? "" : "text-slate-400"}`} strokeWidth={on ? 2.4 : 1.9} />
-                          {on && <Sparkles count={8} radius={34} size={11} />}
-                        </motion.span>
-                        <span className={`mt-1.5 text-xs leading-tight ${on ? "font-bold text-brand-700" : "font-medium text-slate-700"}`}>
-                          {faceLabel}
-                        </span>
-                      </motion.button>
-                    );
-                  })}
-                </div>
-                {q.na && (
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={value === COURIER_NA}
-                    tabIndex={value === COURIER_NA ? 0 : -1}
-                    onClick={() => choose(q.id, COURIER_NA)}
-                    data-testid={`q-${q.id}-na`}
-                    className={`mt-2.5 inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium transition-colors ${FOCUS} ${
-                      value === COURIER_NA ? "bg-slate-700 text-white ring-2 ring-slate-700" : "bg-white text-slate-700 ring-1 ring-slate-300"
-                    }`}
-                  >
-                    {value === COURIER_NA && <Check aria-hidden className="mr-1.5 h-4 w-4" strokeWidth={3} />}
-                    {COURIER_NA_LABEL}
-                  </button>
-                )}
-              </div>
+              {it.kind === "faces"
+                ? renderFaces(it.q)
+                : it.kind === "choice"
+                  ? renderChoice(it.q)
+                  : it.kind === "text"
+                    ? renderText(it.q)
+                    : (
+                      <RatingInput
+                        value={typeof draft.answers[id] === "number" ? (draft.answers[id] as number) : undefined}
+                        bad={bad}
+                        onChoose={(v) => choose(id, v)}
+                      />
+                    )}
+              {it.kind === "choice" && it.q.id === "pedidos" && (
+                <p className="mt-2 text-sm text-slate-600">Cuenta también los que no pudiste terminar.</p>
+              )}
               {bad && (
-                <p id={`q-${q.id}-error`} className="mt-2 text-base font-medium text-rose-700">
-                  Toca una carita.
+                <p id={`q-${id}-error`} className="mt-2 text-base font-medium text-rose-700">
+                  {shown(`answers.${id}`)}
                 </p>
               )}
             </motion.section>
@@ -611,46 +746,7 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
         })}
       </motion.div>
 
-      {/* 3. Calificación 0–10 (aparte de las caritas; no entra al veredicto) */}
-      <RatingQuestion
-        value={typeof draft.answers[COURIER_RATING.id] === "number" ? (draft.answers[COURIER_RATING.id] as number) : undefined}
-        number={COURIER_QUESTIONS.length + 1}
-        bad={!!shown(ratingKey)}
-        onChoose={(n) => choose(COURIER_RATING.id, n)}
-      />
-
-      {/* 4. Comentario */}
-      <section className="mt-5 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-        <label className="block">
-          <span className="text-lg font-semibold">
-            ¿Quieres decirnos algo más? <span className="text-base font-normal text-slate-500">(si quieres)</span>
-          </span>
-          <textarea
-            id="c-comment-input"
-            value={draft.comment}
-            onChange={(e) => update((d) => ({ ...d, comment: e.target.value }))}
-            rows={3}
-            placeholder="Escribe aquí…"
-            maxLength={COURIER_RULES.comment.max}
-            aria-invalid={!!shown("comment")}
-            aria-describedby={shown("comment") ? "c-comment-error" : undefined}
-            className={`mt-2 w-full rounded-2xl border-0 bg-white px-4 py-3 text-lg ring-1 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 ${
-              shown("comment") ? "ring-2 ring-rose-500" : "ring-slate-300"
-            }`}
-          />
-          <Counter value={draft.comment} max={COURIER_RULES.comment.max} />
-          {shown("comment") && (
-            <span id="c-comment-error" className="mt-1 block text-base font-medium text-rose-700">
-              {shown("comment")}
-            </span>
-          )}
-        </label>
-        <p className="mt-1 flex items-start gap-1.5 text-sm text-slate-500">
-          <Mic aria-hidden className="mt-0.5 h-4 w-4 shrink-0" /> Si no quieres escribir, puedes usar el micrófono del teclado para dictar.
-        </p>
-      </section>
-
-      {/* 5. Problemas */}
+      {/* ¿Algo falló? (al final, antes de enviar) */}
       <section id="c-issues" className="mt-5 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200" data-testid="issues">
         <h2 className="text-xl font-bold">¿Algo falló?</h2>
         <p className="mt-1 text-base text-slate-600">Si algo no funcionó, cuéntanos. Si no, sáltate esta parte.</p>
@@ -663,6 +759,9 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-semibold text-amber-900">Problema {i + 1}</div>
                   <p className="whitespace-pre-wrap break-words text-base text-slate-800">{it.description}</p>
+                  <p className="mt-1 flex items-start gap-1.5 text-sm font-medium text-amber-900" data-testid="issue-pending">
+                    <Clock aria-hidden className="mt-0.5 h-4 w-4 shrink-0" /> Falta enviar: se manda cuando toques «Enviar encuesta».
+                  </p>
                   {it.photo && missingPhotos.has(it.photo.id) && (
                     <p className="mt-1 flex items-start gap-1.5 text-sm font-medium text-rose-800" data-testid="photo-missing">
                       <TriangleAlert aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
@@ -698,7 +797,8 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
         {editing ? (
           <IssueEditor
             maxUploadMb={maxUploadMb}
-            os={String(device.os ?? "")}
+            saveLabel="Agregar a mi encuesta"
+            saveNote="Se envía junto con tu encuesta cuando toques «Enviar encuesta»."
             onDirty={setEditorDirty}
             onCancel={() => {
               setEditing(false);
@@ -713,7 +813,7 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
               update((d) => ({ ...d, issues: [...d.issues, { id: it.id, description: it.description, photo }] }));
               setEditing(false);
               setEditorDirty(false);
-              toast.success("Problema guardado");
+              toast.success("Problema agregado. No olvides tocar «Enviar encuesta» al final.");
               return null;
             }}
           />
@@ -731,10 +831,24 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
       {/* Enviar */}
       <div className="mt-6">
         {showErrors && problems.length > 0 && (
-          <div role="alert" className="mb-3 rounded-2xl bg-rose-50 p-4 text-base text-rose-800 ring-1 ring-rose-200">
-            {problems.map((p) => (
-              <p key={p}>• {p}</p>
-            ))}
+          <div
+            id="c-problems"
+            role="alert"
+            tabIndex={-1}
+            data-testid="problems"
+            className="mb-3 scroll-mb-28 rounded-2xl bg-rose-50 p-4 text-base text-rose-800 ring-1 ring-rose-200 focus:outline-none"
+          >
+            <p className="font-bold">Antes de enviar, falta esto:</p>
+            <ul className="mt-1 space-y-1">
+              {problems.map((p) => (
+                <li key={p.text}>
+                  <button type="button" onClick={() => focusField(p.target)} className={`text-left underline decoration-rose-300 underline-offset-2 ${FOCUS}`}>
+                    • {p.text}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-sm text-rose-700">Toca cada línea para ir a ella.</p>
           </div>
         )}
         {sendError && (
@@ -762,10 +876,10 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
           whileHover={reduce || sending ? undefined : { y: -2 }}
           whileTap={reduce || sending ? { opacity: 0.85 } : { scale: 0.96 }}
           className={`flex min-h-[68px] w-full items-center justify-center rounded-2xl bg-emerald-600 px-4 text-xl font-bold text-white shadow-md disabled:opacity-60 ${FOCUS} ${
-            !sending && COURIER_QUESTIONS.every((q) => draft.answers[q.id]) && typeof draft.answers[COURIER_RATING.id] === "number" ? "attn attn-success" : ""
+            !sending && missingNums.length === 0 ? "attn attn-success" : ""
           }`}
         >
-          {sending ? "Enviando…" : sendError ? "Intentar de nuevo" : "Enviar"}
+          {sending ? "Enviando…" : sendError ? "Intentar de nuevo" : "Enviar encuesta"}
         </motion.button>
       </div>
     </main>
@@ -776,18 +890,11 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
  * Calificación de 0 a 10 (COURIER_RATING): dos filas de números grandes para que se toquen fácil en celular.
  * Es aparte de las caritas: no entra al promedio de satisfacción ni al veredicto.
  */
-function RatingQuestion({ value, number, bad, onChoose }: { value: number | undefined; number: number; bad: boolean; onChoose: (n: number) => void }) {
+function RatingInput({ value, bad, onChoose }: { value: number | undefined; bad: boolean; onChoose: (n: number) => void }) {
   const nums = Array.from({ length: COURIER_RATING.max - COURIER_RATING.min + 1 }, (_, i) => i + COURIER_RATING.min);
   const id = COURIER_RATING.id;
   return (
-    <section
-      id={`q-${id}`}
-      data-testid={`q-${id}`}
-      className={`mt-4 rounded-3xl bg-white p-4 shadow-sm ring-1 ${bad ? "ring-2 ring-rose-500" : "ring-slate-200"}`}
-    >
-      <h3 id={`q-${id}-label`} className="text-lg font-semibold leading-snug">
-        <span className="text-slate-500">{number}.</span> {COURIER_RATING.label}
-      </h3>
+    <>
       <div
         role="radiogroup"
         aria-labelledby={`q-${id}-label`}
@@ -821,41 +928,82 @@ function RatingQuestion({ value, number, bad, onChoose }: { value: number | unde
         <span>0 = {COURIER_RATING.low}</span>
         <span>10 = {COURIER_RATING.high}</span>
       </p>
-      {bad && (
-        <p id={`q-${id}-error`} className="mt-2 text-base font-medium text-rose-700">
-          Toca un número del 0 al 10.
-        </p>
-      )}
-    </section>
+    </>
   );
 }
 
-const TODAY_STEPS = [
-  "Antes de empezar te llega un correo con tu usuario y una contraseña temporal. Búscalo también en Correo no deseado.",
-  "Abre la app de repartidor, entra con ese correo y crea tu contraseña nueva.",
-  "Toca Disponible. Déjalo así hasta que Mesa de control dé por terminada la prueba.",
-  "Cuando te llegue un pedido, acéptalo, recógelo y marca cada etapa hasta Entregado.",
-  "Si un cliente te escribe por el chat, contéstale.",
-  "Al terminar, contesta esta encuesta. Si algo falló, cuéntalo en «¿Algo falló?».",
+/** Nombre sencillo del celular desde el que se contesta (sin versiones). */
+function deviceName(d: Record<string, string | number>): string {
+  const os = String(d.os ?? "");
+  if (d.model) return String(d.model);
+  if (/^iOS|^iPadOS/.test(os)) return /^iPad/.test(os) ? "iPad" : "iPhone";
+  if (/^Android/.test(os)) return "un celular Android";
+  return "una computadora";
+}
+
+/** Pasos de la prueba con la app (no de la encuesta): una acción por paso, botones de la app en negritas. */
+const TODAY_STEPS: { text: ReactNode; sub?: ReactNode[] }[] = [
+  {
+    text: (
+      <>
+        Revisa tu correo. Te llegará un mensaje de <b>AppHouse</b> con tu usuario y una contraseña temporal. Si no lo ves en tu bandeja de
+        entrada, búscalo en la carpeta <b>Spam</b> o <b>Correo no deseado</b>.
+      </>
+    ),
+  },
+  { text: <>Abre la app de repartidor de AppHouse en tu celular.</> },
+  { text: <>Escribe el usuario y la contraseña temporal que te llegaron en el correo.</> },
+  { text: <>La app te pedirá crear una contraseña nueva. Créala y guárdala.</> },
+  {
+    text: (
+      <>
+        Toca el botón <b>«Disponible»</b> y no lo apagues. Te avisaremos cuando la prueba termine.
+      </>
+    ),
+  },
+  {
+    text: <>Cuando te llegue un pedido:</>,
+    sub: [
+      <>Acepta el pedido.</>,
+      <>Ve al establecimiento, recoge el pedido y márcalo como recogido en la app.</>,
+      <>Lleva el pedido al cliente. Mientras lo llevas, si el cliente te escribe por el chat de la app, contéstale.</>,
+      <>
+        Al entregarlo, escribe el código que te da el cliente y toca <b>«Entregado»</b>.
+      </>,
+    ],
+  },
+  {
+    text: <>Si algo falla en la app, toma captura de pantalla en ese momento:</>,
+    sub: [
+      <>
+        <b>Android:</b> bajar volumen + encendido, al mismo tiempo.
+      </>,
+      <>
+        <b>iPhone:</b> subir volumen + botón lateral, al mismo tiempo.
+      </>,
+    ],
+  },
+  { text: <>Al terminar, regresa a esta página y contesta la encuesta.</> },
 ];
 
 /**
- * Guía corta «Qué haces hoy», arriba de la encuesta: pasos numerados, letra grande. Se puede plegar;
- * empieza abierta solo si el borrador está vacío (quien ya empezó la encuesta no la necesita).
+ * «Pasos de la prueba de hoy», arriba de la encuesta: la línea principal (primero la prueba, luego la
+ * encuesta) siempre se ve; los pasos van detrás de «Ver los pasos de la prueba» para no confundirlos
+ * con las preguntas.
  */
-function TodayGuide({ defaultOpen }: { defaultOpen: boolean }) {
+function TodayGuide() {
   return (
-    <details
-      open={defaultOpen}
-      className="group mt-5 rounded-3xl bg-white shadow-sm ring-1 ring-slate-200"
-      data-testid="today-guide"
-    >
+    <details className="group mt-5 rounded-3xl bg-white shadow-sm ring-1 ring-slate-200" data-testid="today-guide">
       <summary
-        className={`flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 rounded-3xl px-5 py-3 [&::-webkit-details-marker]:hidden ${FOCUS}`}
+        className={`flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 rounded-3xl px-5 py-4 [&::-webkit-details-marker]:hidden ${FOCUS}`}
       >
         <span>
-          <span className="block text-2xl font-bold">Qué haces hoy</span>
-          <span className="block text-sm text-slate-600 group-open:hidden">Toca para ver los {TODAY_STEPS.length} pasos de la prueba</span>
+          <span className="block text-xl font-bold">Pasos de la prueba de hoy</span>
+          <span className="mt-1 block text-base leading-snug text-slate-700">
+            Primero haz la prueba con la app. Al terminar, regresa a esta página y contesta la encuesta.
+          </span>
+          <span className="mt-2 inline-block text-base font-semibold text-brand-700 group-open:hidden">Ver los pasos de la prueba</span>
+          <span className="mt-2 hidden text-base font-semibold text-brand-700 group-open:inline-block">Ocultar los pasos</span>
         </span>
         <ChevronDown aria-hidden className="h-7 w-7 shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
       </summary>
@@ -864,14 +1012,22 @@ function TodayGuide({ defaultOpen }: { defaultOpen: boolean }) {
           <li key={i} className="flex gap-3">
             <span
               aria-hidden
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-500 text-xl font-bold text-white"
+              className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-brand-500 leading-none text-white"
             >
-              {i + 1}
+              <span className="text-[10px] font-semibold uppercase">Paso</span>
+              <span className="text-lg font-bold">{i + 1}</span>
             </span>
-            <span className="pt-1 text-lg leading-snug text-slate-800">
+            <div className="pt-1 text-lg leading-snug text-slate-800">
               <span className="sr-only">Paso {i + 1}: </span>
-              {t}
-            </span>
+              {t.text}
+              {t.sub && (
+                <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base">
+                  {t.sub.map((x, j) => (
+                    <li key={j}>{x}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </li>
         ))}
       </ol>
@@ -918,19 +1074,19 @@ function PhotoThumb({ id, missing }: { id: string; missing?: boolean }) {
 /** Formulario de un problema: qué pasó + foto de la pantalla (opcional). */
 function IssueEditor({
   maxUploadMb,
-  os,
   onSave,
   onCancel,
   onDirty,
-  saveLabel = "Guardar problema",
+  saveLabel,
+  saveNote,
 }: {
   maxUploadMb: number;
-  /** Sistema del celular (detectDevice), para explicar cómo tomar la captura. */
-  os?: string;
+  /** Nota bajo los botones (p. ej. que el problema se manda con la encuesta). */
+  saveNote?: string;
   onSave: (it: NewIssue) => Promise<string | null>;
   onCancel: () => void;
   onDirty?: (dirty: boolean) => void;
-  saveLabel?: string;
+  saveLabel: string;
 }) {
   const [id] = useState(uid);
   const [description, setDescription] = useState("");
@@ -998,6 +1154,9 @@ function IssueEditor({
     <div className="animate-pop mt-4 rounded-2xl bg-slate-50 p-4 ring-2 ring-amber-300" data-testid="issue-editor">
       <label className="block">
         <span className="text-lg font-semibold">¿Qué pasó?</span>
+        <span id={`${id}-help`} className="mt-0.5 block text-base text-slate-700">
+          Cuéntanos en qué parte estabas, qué tocaste y qué pasó.
+        </span>
         <textarea
           ref={textRef}
           value={description}
@@ -1013,9 +1172,9 @@ function IssueEditor({
           autoFocus
           required
           maxLength={COURIER_RULES.issue.max}
-          placeholder="Ej. No me llegó el aviso del pedido"
+          placeholder="Ej. Toqué «Aceptar» y la pantalla se quedó en blanco."
           aria-invalid={descError}
-          aria-describedby={descError && error ? `${id}-error` : undefined}
+          aria-describedby={descError && error ? `${id}-error` : `${id}-help`}
           className={`mt-2 w-full rounded-2xl border-0 bg-white px-4 py-3 text-lg ring-1 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 ${
             descError ? "ring-2 ring-rose-500" : "ring-slate-300"
           }`}
@@ -1065,7 +1224,10 @@ function IssueEditor({
           </div>
         ) : (
           <label className="flex min-h-16 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-white px-4 text-lg font-bold text-brand-700 ring-2 ring-brand-500 active:scale-[0.98] has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600">
-            <Camera aria-hidden className="h-6 w-6" /> Foto de la pantalla
+            <Camera aria-hidden className="h-6 w-6 shrink-0" />
+            <span className="py-2 text-left leading-tight">
+              Agregar captura de pantalla <span className="font-semibold whitespace-nowrap">(opcional)</span>
+            </span>
             <input
               ref={inputRef}
               type="file"
@@ -1076,7 +1238,7 @@ function IssueEditor({
             />
           </label>
         )}
-        <CaptureHint os={os} />
+        {!photo && <p className="mt-2 text-sm text-slate-600">Elígela de tu galería.</p>}
       </div>
 
       {error && (
@@ -1103,6 +1265,7 @@ function IssueEditor({
           {busy ? "Un momento…" : saveLabel}
         </button>
       </div>
+      {saveNote && <p className="mt-2 text-center text-sm font-medium text-slate-700">{saveNote}</p>}
     </div>
   );
 }
@@ -1111,13 +1274,11 @@ function IssueEditor({
 function ThankYou({
   sent,
   maxUploadMb,
-  os,
   onIssueSent,
   onAgain,
 }: {
   sent: Sent;
   maxUploadMb: number;
-  os?: string;
   onIssueSent: () => void;
   /** Empieza otra encuesta; `carry`: problema que se lleva a la encuesta nueva. */
   onAgain: (carry?: NewIssue) => void;
@@ -1160,7 +1321,6 @@ function ThankYou({
           <IssueEditor
             maxUploadMb={maxUploadMb}
             saveLabel="Enviar problema"
-            os={os}
             onCancel={() => setEditing(false)}
             onSave={async (it) => {
               let error = await api(`/api/repartidor/${sent.id}/issues`, {

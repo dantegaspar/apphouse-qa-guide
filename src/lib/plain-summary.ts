@@ -107,7 +107,7 @@ export type OpinionRow = {
   adopcion: { si: number; talvez: number; no: number; n: number } | null;
 };
 
-/** Rapidez que ya preguntaba la encuesta de repartidores (id «rapida», caritas 1–5). */
+/** Rapidez que pregunta la encuesta de repartidores (id «rapidez»; antes «rapida»), caritas 1–5. */
 export type CourierSpeed = { n: number; avg: number | null };
 
 const toneOf = (avg: number, max: number): Tone => {
@@ -312,7 +312,7 @@ export function buildPlainSummary(v: Verdict, courierIssues: string[] = [], cour
       audience: "repartidores",
       general: [],
       speed: [
-        { id: "rapida", label: "Qué tan rápido respondió la app, sin trabarse", word: speedWord(courierSpeed.avg), avg: courierSpeed.avg, max: 5, n: courierSpeed.n, tone: toneOf(courierSpeed.avg, 5) },
+        { id: "rapida", label: "Qué tan rápido respondía la app", word: speedWord(courierSpeed.avg), avg: courierSpeed.avg, max: 5, n: courierSpeed.n, tone: toneOf(courierSpeed.avg, 5) },
       ],
       adopcion: null,
     });
@@ -349,7 +349,8 @@ export function loadPlainSummary(v: Verdict = computeVerdict()): PlainSummary {
     const keptRows = c.feedback.filter((f) => f.verdict_scope !== "excluir");
     const kept = new Set(keptRows.map((f) => f.id));
     issues = c.issues.filter((i) => kept.has(i.feedback_id)).map((i) => i.description);
-    const vals = keptRows.map((f) => answerOf(parseRec(f.answers), "rapida")).filter((x): x is number => x !== null);
+    // «rapidez» (desde 7-dic-2026); en rondas anteriores, «rapida»
+    const vals = keptRows.map((f) => { const a = parseRec(f.answers); return answerOf(a, "rapidez") ?? answerOf(a, "rapida"); }).filter((x): x is number => x !== null);
     courierSpeed = { n: vals.length, avg: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null };
   } catch {
     issues = [];
