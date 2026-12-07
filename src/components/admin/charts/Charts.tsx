@@ -140,7 +140,7 @@ export function StackedBars({ rows, series, max, unit = "" }: { rows: StackRow[]
   );
 }
 
-type BarRow = { key: string; label: ReactNode; aria: string; value: number; sub?: ReactNode };
+type BarRow = { key: string; label: ReactNode; aria: string; value: number; sub?: ReactNode; color?: string };
 
 /** Barras horizontales de una sola serie. */
 export function Bars({ rows, color = COLORS.series, max, format = (n: number) => nf(n) }: { rows: BarRow[]; color?: string; max?: number; format?: (n: number) => string }) {
@@ -155,7 +155,7 @@ export function Bars({ rows, color = COLORS.series, max, format = (n: number) =>
           </div>
           <div className="flex items-center gap-2" role="img" aria-label={`${r.aria}: ${format(r.value)}`} title={`${r.aria}: ${format(r.value)}`}>
             <div className="h-4 min-w-0 flex-1">
-              {r.value > 0 && <div className="h-full min-w-[3px] rounded-r" style={{ width: `${(r.value / top) * 100}%`, background: color }} />}
+              {r.value > 0 && <div className="h-full min-w-[3px] rounded-r" style={{ width: `${(r.value / top) * 100}%`, background: r.color ?? color }} />}
             </div>
             <span className="w-10 shrink-0 text-right text-xs font-medium tabular-nums text-slate-700">{format(r.value)}</span>
           </div>

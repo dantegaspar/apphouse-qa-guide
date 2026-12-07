@@ -248,6 +248,11 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX claude_comparativa_pair ON claude_comparativa(base_round, current_round, id);
   `,
+  // 16: encuesta de repartidores (7-dic-2026): correo con el que entró a la app, para cruzar sus
+  // respuestas con lo que registró el sistema.
+  `
+  ALTER TABLE courier_feedback ADD COLUMN email TEXT NOT NULL DEFAULT '';
+  `,
 ];
 
 function migrate(db: Database.Database) {

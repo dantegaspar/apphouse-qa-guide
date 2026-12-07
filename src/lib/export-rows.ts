@@ -3,8 +3,8 @@ import { getGuide, GUIDES } from "@/lib/guides";
 import {
   checkValue, deviceSummary, flatten, guideTitle, HELP_STATUS, loadAll, parseRec, resultLabel, runStatusLabel,
 } from "@/lib/admin-data";
-import { COURIER_QUESTIONS, COURIER_RATING } from "@/lib/courier";
-import { answerOf, isCourierNa, loadCourier, ratingOf } from "@/lib/courier-data";
+import { COURIER_CHOICES, COURIER_LEGACY_QUESTIONS, COURIER_ORDERS, COURIER_QUESTIONS, COURIER_RATING, COURIER_TEXTS } from "@/lib/courier";
+import { answerOf, choiceLabel, isCourierNa, loadCourier, ratingOf } from "@/lib/courier-data";
 import { insightsExport } from "@/lib/insights";
 import { computeVerdict } from "@/lib/verdict";
 import { PRIORITIES, SEVERITIES, TRIAGE } from "@/lib/types";
@@ -22,25 +22,32 @@ function buildCourierExport(kind: "courier" | "courier_issues", origin: string):
   const fileUrls = (pred: (a: (typeof attachments)[number]) => boolean) =>
     attachments.filter(pred).map((a) => `${origin}/api/admin/courier-files/${a.id}`).join("\n");
   if (kind === "courier") {
+    // Caritas de encuestas anteriores solo si la ronda tiene respuestas suyas
+    const parsed = feedback.map((f) => parseRec(f.answers));
+    const scales = [...COURIER_QUESTIONS, ...COURIER_LEGACY_QUESTIONS.filter((q) => parsed.some((a) => q.id in a))];
+    const choices = [COURIER_ORDERS, ...COURIER_CHOICES];
     const headers = [
-      "encuesta", "nombre", "teléfono", "dispositivo", "ip",
-      ...COURIER_QUESTIONS.flatMap((q) => [q.label, `${q.short} (respuesta)`]),
-      "promedio", COURIER_RATING.short, "comentario", "problemas", "fotos", "creado", "actualizada",
+      "encuesta", "nombre", "correo", "teléfono", "dispositivo", "ip",
+      ...choices.map((q) => q.label),
+      ...scales.flatMap((q) => [q.label, `${q.short} (respuesta)`]),
+      "promedio", COURIER_RATING.short, ...COURIER_TEXTS.map((q) => q.label), "comentario", "problemas", "fotos", "creado", "actualizada",
     ];
     const rows = feedback.map((f) => {
       const ans = parseRec(f.answers);
       const dev = parseRec(f.device);
-      const vals = COURIER_QUESTIONS.map((q) => answerOf(ans, q.id));
+      const vals = scales.map((q) => answerOf(ans, q.id));
       const nums = vals.filter((v): v is number => v !== null);
       return [
-        f.id, f.name, f.phone, flatten({ ...dev, ip: "" }), String(dev.ip ?? ""),
-        ...COURIER_QUESTIONS.flatMap((q, i) => {
+        f.id, f.name, f.email ?? "", f.phone, flatten({ ...dev, ip: "" }), String(dev.ip ?? ""),
+        ...choices.map((q) => choiceLabel(q, ans)),
+        ...scales.flatMap((q, i) => {
           const v = vals[i];
           if (isCourierNa(ans, q.id)) return [null, "No aplica"];
           return [v, v ? q.faces[v - 1] : ""];
         }),
         nums.length ? Math.round((nums.reduce((a, b) => a + b, 0) / nums.length) * 10) / 10 : null,
         ratingOf(ans),
+        ...COURIER_TEXTS.map((q) => (typeof ans[q.id] === "string" ? (ans[q.id] as string) : "")),
         f.comment, issues.filter((i) => i.feedback_id === f.id).length, fileUrls((a) => a.feedback_id === f.id),
         f.created_at, f.updated_at,
       ];

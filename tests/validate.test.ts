@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { courierAnswerError, courierRatingError, emailError, fieldDefError, parseOrders, surveyAnswerError, textError } from "@/lib/validate";
+import { courierAnswerError, courierAnswersCheck, courierRatingError, emailError, fieldDefError, parseOrders, surveyAnswerError, textError } from "@/lib/validate";
 import type { FieldDef, SurveyQuestion } from "@/lib/types";
 
 describe("datos del tester", () => {
@@ -55,10 +55,29 @@ describe("encuesta final", () => {
 });
 
 describe("encuesta de repartidores", () => {
+  it("encuesta completa: sin pedidos se saltan las preguntas de pedidos; abiertas opcionales", () => {
+    const base = { entrar: "primera", rapidez: 4, trabo: "nunca", bateria: "no", general: 5, recomienda: 9 };
+    const none = courierAnswersCheck({ pedidos: "0", ...base, avisos: 2 }, true);
+    expect(none.errors).toEqual({});
+    expect(none.clean.avisos).toBe("na");
+    expect(none.clean.codigo).toBe("na");
+    expect(none.clean.dificil).toBeUndefined();
+
+    const some = courierAnswersCheck({ pedidos: "2", ...base, dificil: "  el mapa  " }, true);
+    expect(some.errors["answers.avisos"]).toBe("Elige una opción.");
+    expect(some.errors["answers.codigo"]).toBe("Elige una opción.");
+    expect(some.errors["answers.entrar"]).toBeUndefined();
+    expect(some.clean.dificil).toBe("el mapa");
+
+    expect(courierAnswersCheck({ pedidos: "1", ...base, codigo: "quizas" }).errors["answers.codigo"]).toBe("Elige una opción.");
+    expect(courierAnswersCheck({ ...base, rapida: 3 }, true).errors["answers.rapida"]).toBe("Esta pregunta no existe.");
+    expect(courierAnswersCheck({ ...base, rapida: 3 }).errors["answers.rapida"]).toBeUndefined();
+  });
+
   it("caritas 1–5 y «No me tocó» solo donde se permite", () => {
     expect(courierAnswerError(3)).toBeNull();
-    expect(courierAnswerError(0)).toBe("Toca una carita.");
-    expect(courierAnswerError("na")).toBe("Toca una carita.");
+    expect(courierAnswerError(0)).toBe("Elige una opción.");
+    expect(courierAnswerError("na")).toBe("Elige una opción.");
     expect(courierAnswerError("na", true)).toBeNull();
   });
 

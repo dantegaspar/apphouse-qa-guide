@@ -4,16 +4,15 @@ import { getDb, now, UPLOAD_DIR } from "@/lib/db";
 import { sha256 } from "@/lib/auth";
 import { activeRoundId } from "@/lib/rounds";
 import { checkCourierToken, courierRoundClosed, ROUND_CLOSED, ROUND_CLOSED_MESSAGE } from "@/lib/courier-data";
-import { COURIER_QUESTIONS, COURIER_RATING, type CourierAnswer } from "@/lib/courier";
 import { cleanRecord, err, hasErrors, invalid, json, readJsonObject } from "@/lib/http";
 import {
   collect,
   COURIER_RULES,
-  courierAnswerError,
+  courierAnswersCheck,
   courierCommentError,
+  courierEmailError,
   courierIssueError,
   courierNameError,
-  courierRatingError,
   idError,
   isPlainObject,
   objectError,
@@ -31,8 +30,10 @@ const TOKEN_RE = /^[A-Za-z0-9_-]{20,200}$/;
  * Si la encuesta ya existe pero es de una ronda anterior, responde 409 con `code: "round_closed"`.
  *
  * Reglas: id (8–64, letras/números/-/_) y token (20–200) del navegador; nombre 2–80; teléfono
- * opcional (números, espacios, + o -, 8–20); answers: cada pregunta conocida con un entero 1–5
- * (o "na" = «No me tocó» en las preguntas que dependen de un pedido), la calificación 0–10 (COURIER_RATING) y sin llaves desconocidas; comment ≤2000; issues ≤30, cada uno con id válido (sin repetir) y
+ * opcional (números, espacios, + o -, 8–20); email obligatorio (correo con el que entró a la app);
+ * answers: las preguntas de COURIER_FORM (courierAnswersCheck: caritas 1–5, opciones, 0–10 y textos
+ * opcionales; sin pedidos, las de pedidos quedan como "na") y sin llaves desconocidas; comment ≤2000
+ * (encuestas anteriores); issues ≤30, cada uno con id válido (sin repetir) y
  * descripción 3–1000; device objeto plano ≤30 datos, ≤8 KB.
  */
 export async function POST(req: Request) {
@@ -42,24 +43,18 @@ export async function POST(req: Request) {
     ["id", idError(body.id, { label: "la encuesta" })],
     ["token", typeof body.token === "string" && TOKEN_RE.test(body.token) ? null : "La clave de la encuesta no es válida."],
     ["name", courierNameError(body.name)],
+    ["email", courierEmailError(body.email)],
     ["phone", phoneError(body.phone)],
     ["comment", courierCommentError(body.comment)],
     ["device", objectError(body.device, { maxKeys: 30, maxString: 500, maxBytes: 8 * 1024, label: "los datos del celular" })],
   ]);
 
-  const answers: Record<string, CourierAnswer> = {};
+  let answers: Record<string, unknown> = {};
   if (!isPlainObject(body.answers)) errors.answers = "Faltan las respuestas.";
   else {
-    const known = new Set([...COURIER_QUESTIONS.map((q) => q.id), COURIER_RATING.id]);
-    for (const k of Object.keys(body.answers)) if (!known.has(k)) errors[`answers.${k.slice(0, 64)}`] = "Esta pregunta no existe.";
-    for (const q of COURIER_QUESTIONS) {
-      const v = body.answers[q.id];
-      if (courierAnswerError(v, q.na)) errors[`answers.${q.id}`] = `Toca una carita en «${q.label}».`;
-      else answers[q.id] = v as CourierAnswer;
-    }
-    const r = body.answers[COURIER_RATING.id];
-    if (courierRatingError(r)) errors[`answers.${COURIER_RATING.id}`] = `Toca un número del 0 al 10 en «${COURIER_RATING.label}».`;
-    else answers[COURIER_RATING.id] = r as number;
+    const checked = courierAnswersCheck(body.answers, true);
+    Object.assign(errors, checked.errors);
+    answers = checked.clean;
   }
 
   const issues: { id: string; description: string }[] = [];
@@ -83,6 +78,7 @@ export async function POST(req: Request) {
   const token = body.token as string;
   const name = text(body.name);
   const phone = text(body.phone);
+  const email = text(body.email);
   const comment = text(body.comment);
 
   const db = getDb();
@@ -98,14 +94,14 @@ export async function POST(req: Request) {
   try {
     db.transaction(() => {
       if (exists) {
-        db.prepare("UPDATE courier_feedback SET name=?, phone=?, device=?, answers=?, comment=?, updated_at=? WHERE id=?").run(
-          name, phone, JSON.stringify(device), JSON.stringify(answers), comment, ts, id
+        db.prepare("UPDATE courier_feedback SET name=?, email=?, phone=?, device=?, answers=?, comment=?, updated_at=? WHERE id=?").run(
+          name, email, phone, JSON.stringify(device), JSON.stringify(answers), comment, ts, id
         );
       } else {
         db.prepare(
-          `INSERT INTO courier_feedback (id, token_hash, name, phone, device, answers, comment, created_at, updated_at, round_id)
-           VALUES (?,?,?,?,?,?,?,?,?,?)`
-        ).run(id, sha256(token), name, phone, JSON.stringify(device), JSON.stringify(answers), comment, ts, ts, activeRoundId());
+          `INSERT INTO courier_feedback (id, token_hash, name, email, phone, device, answers, comment, created_at, updated_at, round_id)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?)`
+        ).run(id, sha256(token), name, email, phone, JSON.stringify(device), JSON.stringify(answers), comment, ts, ts, activeRoundId());
       }
       const keep = new Set(issues.map((i) => i.id));
       const current = db.prepare("SELECT id FROM courier_issues WHERE feedback_id = ?").all(id) as { id: string }[];
