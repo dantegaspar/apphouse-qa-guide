@@ -97,7 +97,7 @@ describe("criterio 1: pedidos completados de punta a punta", () => {
     const { round, est } = readyScenario();
     setActivity(est, "E07", "ok", {});
     const v = computeVerdict(round);
-    expect(crit(v, "punta_a_punta")).toMatchObject({ pass: false, measured: "sin pedidos anotados en E07" });
+    expect(crit(v, "punta_a_punta")).toMatchObject({ pass: false, measured: "sin pedidos anotados por los establecimientos" });
     expect(v.ready).toBe(false);
   });
 
@@ -123,6 +123,18 @@ describe("criterio 1: pedidos completados de punta a punta", () => {
     setActivity(est, "E08", "ok", { rejectedFolio: "#261199-0001" });
     const v = computeVerdict(round);
     expect(v.orders).toMatchObject({ total: 9, completed: 8, intentional: 1 });
+  });
+
+  it("numeración del 8-dic: conteo en E08 y folios a propósito en E09, E10 y E11", () => {
+    const { round, est } = readyScenario();
+    setActivity(est, "E07", "ok", {});
+    setActivity(est, "E08", "ok", { assignMinutes: "2", ordersDelivered: "9", ordersFailed: "1", failedDetail: "261208-0009: sin repartidor" });
+    setActivity(est, "E09", "ok", { rejectedFolio: "261208-0003 · 14:20" });
+    setActivity(est, "E10", "ok", { cancelledFolio: "261208-0004 · 14:30" });
+    setActivity(est, "E11", "ok", { folio: "261208-0005" });
+    const v = computeVerdict(round);
+    expect(v.orders).toMatchObject({ total: 10, completed: 9, intentional: 3 });
+    expect(crit(v, "punta_a_punta").pass).toBe(true);
   });
 });
 

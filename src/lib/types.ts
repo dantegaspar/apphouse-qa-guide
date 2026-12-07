@@ -94,6 +94,8 @@ export type Activity = {
   estMin?: number;
   /** Con quién se hace en pareja (p. ej. «Cliente: C06»). */
   pairWith?: string;
+  /** Función nueva de la versión que se prueba (el manual la marca «NUEVO EN 1.1.0»): muestra una etiqueta. */
+  isNew?: string;
 };
 
 export const PRIORITIES = {

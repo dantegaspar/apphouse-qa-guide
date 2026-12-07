@@ -631,7 +631,14 @@ export default function GuideApp({
                 <>
                   <span className="mt-0.5 w-14 shrink-0 text-sm font-bold text-teal-ink">{a.id}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block font-medium leading-snug">{a.title}</span>
+                      <span className="block font-medium leading-snug">
+                        {a.title}
+                        {a.isNew && (
+                          <span className="ml-1.5 inline-block rounded-full bg-amber-100 px-1.5 py-px align-middle text-[11px] font-semibold text-amber-900">
+                            {a.isNew}
+                          </span>
+                        )}
+                      </span>
                       <span className="mt-0.5 block text-xs text-slate-600">
                         <span className="font-medium text-slate-700">Cuándo: </span>
                         <Rich text={a.when} />
