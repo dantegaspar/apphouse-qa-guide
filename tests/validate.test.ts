@@ -69,6 +69,17 @@ describe("encuesta de repartidores", () => {
     expect(some.errors["answers.entrar"]).toBeUndefined();
     expect(some.clean.dificil).toBe("el mapa");
 
+    // Respuestas negativas y calificación ≤5 piden «¿por qué?»
+    const why = courierAnswersCheck({ pedidos: "0", ...base, entrar: "no", trabo: "una", recomienda: 4 }, true);
+    expect(why.errors["answers.entrar_detalle"]).toBeTruthy();
+    expect(why.errors["answers.trabo_detalle"]).toBeTruthy();
+    expect(why.errors["answers.recomienda_detalle"]).toBeTruthy();
+    const ok = courierAnswersCheck({ pedidos: "0", ...base, entrar: "no", entrar_detalle: " usuario no existe ", recomienda: 6, recomienda_detalle: "x" }, true);
+    expect(ok.errors).toEqual({});
+    expect(ok.clean.entrar_detalle).toBe("usuario no existe");
+    expect(ok.clean.recomienda_detalle).toBeUndefined();
+    expect(courierAnswersCheck({ pedidos: "0", ...base, info_aceptar: "no" }).errors["answers.info_aceptar_detalle"]).toBeUndefined();
+
     expect(courierAnswersCheck({ pedidos: "1", ...base, codigo: "quizas" }).errors["answers.codigo"]).toBe("Elige una opción.");
     expect(courierAnswersCheck({ ...base, rapida: 3 }, true).errors["answers.rapida"]).toBe("Esta pregunta no existe.");
     expect(courierAnswersCheck({ ...base, rapida: 3 }).errors["answers.rapida"]).toBeUndefined();

@@ -1,7 +1,7 @@
 import { deviceSummary, fmtDate, isImage, parseRec } from "@/lib/admin-data";
 import PhotoGallery from "@/components/admin/PhotoGallery";
 import { TriangleAlert } from "lucide-react";
-import { COURIER_CHOICES, COURIER_LEGACY_QUESTIONS, COURIER_ORDERS, COURIER_QUESTIONS, COURIER_RATING, COURIER_TEXTS, FACES, type ChoiceTone } from "@/lib/courier";
+import { COURIER_CHOICES, COURIER_LEGACY_QUESTIONS, detailKey, COURIER_ORDERS, COURIER_QUESTIONS, COURIER_RATING, COURIER_TEXTS, FACES, type ChoiceTone } from "@/lib/courier";
 import { answerOf, choiceLabel, courierStats, isCourierNa, loadCourier, ratingOf } from "@/lib/courier-data";
 import { FaceIcon } from "@/components/courier/FaceIcon";
 import { ExportButton } from "@/components/admin/ExportButton";
@@ -169,6 +169,7 @@ export function CourierAdminSection() {
                     return (
                       <span key={q.id} title={q.label}>
                         {q.short}: <span className={TONE_TEXT[tone]}>{label}</span>
+                        {typeof ans[detailKey(q.id)] === "string" && <span className="text-slate-600"> («{String(ans[detailKey(q.id)])}»)</span>}
                       </span>
                     );
                   })}
@@ -190,6 +191,7 @@ export function CourierAdminSection() {
                   {ratingOf(ans) !== null && (
                     <span title={COURIER_RATING.label}>
                       {COURIER_RATING.short}: <b>{ratingOf(ans)}</b>
+                      {typeof ans[detailKey(COURIER_RATING.id)] === "string" && <span className="text-slate-600"> («{String(ans[detailKey(COURIER_RATING.id)])}»)</span>}
                     </span>
                   )}
                 </div>

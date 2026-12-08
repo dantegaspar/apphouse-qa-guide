@@ -19,11 +19,13 @@ export type CourierQuestion = {
 /** Tono de una opción de pregunta de opción (para colorear el panel). */
 export type ChoiceTone = "good" | "mid" | "bad" | "neutral";
 /** Pregunta de opción: una de varias respuestas con su propia palabra (Sí / No / No me fijé…). */
+/** Pregunta que se abre al elegir una respuesta negativa («¿Por qué…?»). Se guarda en `<id>_detalle`. */
+export type CourierAsk = { label: string; placeholder: string };
 export type CourierChoice = {
   id: string;
   label: string;
   short: string;
-  options: { value: string; label: string; tone: ChoiceTone }[];
+  options: { value: string; label: string; tone: ChoiceTone; ask?: CourierAsk }[];
   orders?: boolean;
   /** Opciones en una fila de botones cuadrados (números), en lugar de una lista. */
   grid?: boolean;
@@ -62,7 +64,7 @@ export const noOrders = (answers: Record<string, unknown>) => answers[COURIER_OR
 export const COURIER_QUESTIONS: CourierQuestion[] = [
   {
     id: "avisos",
-    label: "Cuando te asignaron un pedido, ¿te llegó el aviso al celular?",
+    label: "Cuando te asignaron pedidos, ¿qué tan seguido te llegó el aviso al celular?",
     short: "Aviso de pedido",
     orders: true,
     faces: ["Nunca", "Pocas veces", "A veces", "Casi siempre", "Siempre"],
@@ -129,8 +131,8 @@ export const COURIER_CHOICES: CourierChoice[] = [
     short: "Entrar a la app",
     options: [
       { value: "primera", label: "Sí, a la primera", tone: "good" },
-      { value: "costo", label: "Sí, pero me costó", tone: "mid" },
-      { value: "no", label: "No pude entrar", tone: "bad" },
+      { value: "costo", label: "Sí, pero me costó", tone: "mid", ask: { label: "¿Qué se te complicó?", placeholder: "Ej. La contraseña temporal no funcionaba a la primera." } },
+      { value: "no", label: "No pude entrar", tone: "bad", ask: { label: "¿Por qué no pudiste entrar?", placeholder: "Ej. Me decía que el usuario no existe." } },
     ],
   },
   {
@@ -151,8 +153,8 @@ export const COURIER_CHOICES: CourierChoice[] = [
     orders: true,
     options: [
       { value: "todo", label: "Sí, todo", tone: "good" },
-      { value: "falto", label: "Faltó algo", tone: "mid" },
-      { value: "no", label: "No", tone: "bad" },
+      { value: "falto", label: "Faltó algo", tone: "mid", ask: { label: "¿Qué no te mostró?", placeholder: "Ej. La distancia hasta el cliente." } },
+      { value: "no", label: "No", tone: "bad", ask: { label: "¿Qué no te mostró?", placeholder: "Ej. No vi la dirección de entrega antes de aceptar." } },
     ],
   },
   {
@@ -162,8 +164,8 @@ export const COURIER_CHOICES: CourierChoice[] = [
     orders: true,
     options: [
       { value: "si", label: "Sí", tone: "good" },
-      { value: "varias", label: "Tuve que intentarlo varias veces", tone: "mid" },
-      { value: "no", label: "No funcionó", tone: "bad" },
+      { value: "varias", label: "Tuve que intentarlo varias veces", tone: "mid", ask: { label: "¿Por qué tuviste que intentarlo varias veces?", placeholder: "Ej. Decía que el código era incorrecto aunque lo escribí bien." } },
+      { value: "no", label: "No funcionó", tone: "bad", ask: { label: "¿Por qué no funcionó?", placeholder: "Ej. El botón «Entregado» no hacía nada." } },
     ],
   },
   {
@@ -183,8 +185,8 @@ export const COURIER_CHOICES: CourierChoice[] = [
     short: "Se trabó o cerró",
     options: [
       { value: "nunca", label: "Nunca", tone: "good" },
-      { value: "una", label: "Una vez", tone: "mid" },
-      { value: "varias", label: "Varias veces", tone: "bad" },
+      { value: "una", label: "Una vez", tone: "mid", ask: { label: "¿En qué momento se trabó o se cerró?", placeholder: "Ej. Al aceptar un pedido." } },
+      { value: "varias", label: "Varias veces", tone: "bad", ask: { label: "¿En qué momentos se trabó o se cerró?", placeholder: "Ej. Al aceptar un pedido y al abrir el mapa." } },
     ],
   },
   {
@@ -229,6 +231,9 @@ export const COURIER_RATING = {
   high: "Muchísimo",
   min: 0,
   max: 10,
+  /** Con 5 o menos se pregunta por qué no la recomendaría (en `recomienda_detalle`). */
+  askMax: 5,
+  ask: { label: "¿Por qué no la recomendarías?", placeholder: "Ej. Los avisos de pedido no me llegaban." },
 } as const;
 
 const CHOICE = (id: string) => COURIER_CHOICES.find((c) => c.id === id)!;
@@ -269,8 +274,24 @@ export const COURIER_FORM: CourierItem[] = [
 export const itemId = (it: CourierItem) => (it.kind === "rating" ? COURIER_RATING.id : it.q.id);
 /** La pregunta se salta cuando no hubo pedidos. */
 export const itemNeedsOrders = (it: CourierItem) => it.kind !== "rating" && it.kind !== "text" && !!it.q.orders;
-/** Todos los ids que acepta `answers`. */
-export const COURIER_ANSWER_IDS = new Set(COURIER_FORM.map(itemId));
+/** Llave donde se guarda el «¿por qué?» de una pregunta. */
+export const detailKey = (id: string) => `${id}_detalle`;
+/** Preguntas que pueden pedir «¿por qué?». */
+const ASKING = [...COURIER_CHOICES.filter((q) => q.options.some((o) => o.ask)).map((q) => q.id), COURIER_RATING.id];
+
+/**
+ * «¿Por qué…?» que toca contestar con la respuesta dada (opción negativa o calificación de 5 o menos),
+ * o null. Ojo: una pregunta saltada por falta de pedidos guarda "na" y no pide nada.
+ */
+export function courierAsk(id: string, value: unknown): CourierAsk | null {
+  if (id === COURIER_RATING.id) return typeof value === "number" && value <= COURIER_RATING.askMax ? COURIER_RATING.ask : null;
+  return COURIER_CHOICES.find((q) => q.id === id)?.options.find((o) => o.value === value)?.ask ?? null;
+}
+
+/** Todos los ids que acepta `answers` (con los «¿por qué?»). */
+export const COURIER_ANSWER_IDS = new Set([...COURIER_FORM.map(itemId), ...ASKING.map(detailKey)]);
+/** Para el panel y el CSV: preguntas con «¿por qué?», en orden. */
+export const COURIER_ASKING = ASKING;
 
 /** Valor 1 (peor) a 5 (mejor). El dibujo de cada carita está en src/components/courier/FaceIcon.tsx. */
 export const FACES = [

@@ -7,6 +7,8 @@ import {
   ALLOWED_PHOTO_TYPES,
   COURIER_FORM,
   COURIER_RATING,
+  courierAsk,
+  detailKey,
   FACES,
   guessPhotoMime,
   itemId,
@@ -25,7 +27,7 @@ import {
   courierEmailError,
   courierIssueError,
   courierNameError,
-  phoneError,
+  courierPhoneError,
   type FieldErrors,
 } from "@/lib/validate";
 import { compressImage, detectDevice, uid } from "@/components/tester/store";
@@ -139,7 +141,7 @@ function validateDraft(d: Draft): FieldErrors {
   if (name) e.name = name;
   const email = courierEmailError(d.email);
   if (email) e.email = email;
-  const phone = phoneError(d.phone);
+  const phone = courierPhoneError(d.phone);
   if (phone) e.phone = phone;
   const comment = courierCommentError(d.comment);
   if (comment) e.comment = comment;
@@ -331,6 +333,13 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
             ? `Te faltan las preguntas ${joinNums(missingNums)}.`
             : `Te faltan ${missingNums.length} preguntas, empezando por la ${missingNums[0]}.`,
       target: `q-${missingIds[0]}`,
+    });
+  // «¿Por qué…?» sin contestar bajo una respuesta negativa
+  const whyIds = COURIER_FORM.map(itemId).filter((id) => errs[`answers.${detailKey(id)}`]);
+  if (whyIds.length)
+    problems.push({
+      text: `Cuéntanos por qué en ${whyIds.length === 1 ? "la pregunta" : "las preguntas"} ${joinNums(whyIds.map((id) => NUMBER.get(id)!))}.`,
+      target: `q-${detailKey(whyIds[0])}-input`,
     });
   for (const it of COURIER_FORM)
     if (it.kind === "text" && errs[`answers.${it.q.id}`])
@@ -566,6 +575,45 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
     );
   };
 
+  /** «¿Por qué…?» que aparece bajo una respuesta negativa (obligatorio mientras se vea). */
+  const renderAsk = (id: string) => {
+    const ask = courierAsk(id, draft.answers[id]);
+    if (!ask) return null;
+    const k = detailKey(id);
+    const v = typeof draft.answers[k] === "string" ? (draft.answers[k] as string) : "";
+    const bad = shown(`answers.${k}`);
+    return (
+      <motion.label
+        className="mt-3 block rounded-2xl bg-amber-50 p-3 ring-1 ring-amber-200"
+        initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+        animate={{ opacity: 1, y: 0 }}
+        data-testid={`q-${k}`}
+      >
+        <span className="text-base font-semibold text-slate-900">{ask.label}</span>
+        <textarea
+          id={`q-${k}-input`}
+          value={v}
+          onChange={(e) => choose(k, e.target.value)}
+          onBlur={() => v && setTouched((t) => ({ ...t, [`answers.${k}`]: true }))}
+          rows={2}
+          required
+          placeholder={ask.placeholder}
+          maxLength={COURIER_RULES.detail.max}
+          aria-invalid={!!bad}
+          aria-describedby={bad ? `q-${k}-error` : undefined}
+          className={`mt-2 w-full rounded-xl border-0 bg-white px-3 py-2.5 text-lg ring-1 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 ${
+            bad ? "ring-2 ring-rose-500" : "ring-slate-300"
+          }`}
+        />
+        {bad && (
+          <span id={`q-${k}-error`} className="mt-1 block text-base font-medium text-rose-700">
+            {bad}
+          </span>
+        )}
+      </motion.label>
+    );
+  };
+
   /** Preguntas que se saltan sin pedidos: «3 a 10». */
   const orderNums = COURIER_FORM.filter(itemNeedsOrders).map((it) => NUMBER.get(itemId(it))!);
   const firstOrderItem = COURIER_FORM.find(itemNeedsOrders);
@@ -649,7 +697,7 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
         </label>
         <label className="mt-4 block">
           <span className="text-lg font-semibold">
-            Tu teléfono <span className="text-base font-normal text-slate-600">(opcional: solo para llamarte si necesitamos revisar una falla)</span>
+            Tu teléfono
           </span>
           <input
             id="c-phone-input"
@@ -661,15 +709,20 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
             autoComplete="tel"
             placeholder="Ej. 55 1234 5678"
             maxLength={20}
+            required
             aria-invalid={!!shown("phone")}
-            aria-describedby={shown("phone") ? "c-phone-error" : undefined}
+            aria-describedby={shown("phone") ? "c-phone-error" : "c-phone-help"}
             className={`mt-2 w-full rounded-2xl border-0 bg-white px-4 py-4 text-lg ring-1 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 ${
               shown("phone") ? "ring-2 ring-rose-500" : "ring-slate-300"
             }`}
           />
-          {shown("phone") && (
+          {shown("phone") ? (
             <span id="c-phone-error" className="mt-1 block text-base font-medium text-rose-700">
               {shown("phone")}
+            </span>
+          ) : (
+            <span id="c-phone-help" className="mt-1 block text-sm text-slate-600">
+              Solo te llamaremos si es necesario, por ejemplo para revisar una falla que reportaste.
             </span>
           )}
         </label>
@@ -733,6 +786,7 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
                         onChoose={(v) => choose(id, v)}
                       />
                     )}
+              {renderAsk(id)}
               {it.kind === "choice" && it.q.id === "pedidos" && (
                 <p className="mt-2 text-sm text-slate-600">Cuenta también los que no pudiste terminar.</p>
               )}
@@ -876,7 +930,7 @@ export default function CourierSurvey({ maxUploadMb }: { maxUploadMb: number }) 
           whileHover={reduce || sending ? undefined : { y: -2 }}
           whileTap={reduce || sending ? { opacity: 0.85 } : { scale: 0.96 }}
           className={`flex min-h-[68px] w-full items-center justify-center rounded-2xl bg-emerald-600 px-4 text-xl font-bold text-white shadow-md disabled:opacity-60 ${FOCUS} ${
-            !sending && missingNums.length === 0 ? "attn attn-success" : ""
+            !sending && problems.length === 0 ? "attn attn-success" : ""
           }`}
         >
           {sending ? "Enviando…" : sendError ? "Intentar de nuevo" : "Enviar encuesta"}
