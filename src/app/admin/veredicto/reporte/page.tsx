@@ -12,6 +12,8 @@ import { PlainSummaryView } from "@/components/admin/PlainSummary";
 import { loadPlainSummary } from "@/lib/plain-summary";
 import { PrintButton } from "@/components/admin/PrintButton";
 import { ExportButton } from "@/components/admin/ExportButton";
+import { Glossary, UsabilityView } from "@/components/admin/UsabilityView";
+import { computeUsability } from "@/lib/usability";
 
 export const dynamic = "force-dynamic";
 
@@ -82,6 +84,10 @@ export default async function VerdictReportPage() {
       <section className="space-y-2">
         <h2 className="text-xl font-semibold">Resumen para todo el personal</h2>
         <PlainSummaryView s={loadPlainSummary(v)} />
+      </section>
+
+      <section data-testid="report-usability" className="space-y-2 print:break-before-page">
+        <UsabilityView u={computeUsability(v)} print />
       </section>
 
       <header className="border-b border-slate-300 pb-2 pt-4 print:break-before-page">
@@ -208,6 +214,10 @@ export default async function VerdictReportPage() {
         <ul className="list-disc pl-5">{umbralesAprobacion().map((u) => <li key={u.criterio}>{u.criterio}: {u.umbral}</li>)}</ul>
         <ul className="mt-1 list-disc pl-5">{NORMAS.map((n) => <li key={n}>{n}</li>)}</ul>
       </section>
+
+      <div className="print:break-before-page">
+        <Glossary compact />
+      </div>
     </main>
   );
 }
