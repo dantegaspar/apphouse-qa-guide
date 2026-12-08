@@ -12,6 +12,7 @@ import ClaudeDictamenButton from "@/components/admin/ClaudeDictamenButton";
 import { PlainSummaryView } from "@/components/admin/PlainSummary";
 import { ComparativaView } from "@/components/admin/ComparativaView";
 import { Glossary, UsabilityView } from "@/components/admin/UsabilityView";
+import { StandardsNote } from "@/components/admin/StandardsNote";
 import { computeUsability } from "@/lib/usability";
 import { loadPlainSummary } from "@/lib/plain-summary";
 import type { ActivityRow, Verdict } from "@/lib/verdict";
@@ -221,6 +222,7 @@ export default async function VerdictPage({ searchParams }: { searchParams: Prom
               </p>
             )}
             <PlainSummaryView s={loadPlainSummary(v)} sistemasHref="/admin/veredicto?vista=sistemas#sys-actividades" />
+            <StandardsNote />
             <Glossary />
           </>
         )
@@ -273,6 +275,7 @@ function SystemsView({
               Lo que no es del desarrollo se cierra y sale del cálculo. Con los resultados ya limpios se revisan los criterios fijos (ISO/IEC/IEEE 29119-2 y
               29119-3:2021) y aparece el dictamen según la especificación ISO/IEC/IEEE 29119.
             </p>
+            <StandardsNote className="mt-3" />
             <p className="mt-3 text-slate-800">
               Por procesar: <strong>{gate.pendingReports}</strong> reportes sin revisar · <strong>{gate.untypedBugs}</strong> bugs confirmados sin tipo · <strong>{gate.newOrders}</strong> pruebas con pedidos
               fallados nuevos · <strong>{gate.newCourier}</strong> problemas de repartidores nuevos
@@ -303,6 +306,7 @@ function SystemsView({
               </ul>
             </div>
             <CriteriaTable rows={allCriteria} />
+            <StandardsNote />
             <p className="text-xs text-slate-500">
               La satisfacción de repartidores es solo informativa: al ser una medida de percepción, ambigua para medir el desarrollo, no pesa en el
               veredicto. Los hallazgos sin revisar cuentan como abiertos.
@@ -310,6 +314,7 @@ function SystemsView({
           </Sec>
 
           <Sec id="sys-dictamen" title="Dictamen según la especificación: ISO/IEC/IEEE 29119">
+            <StandardsNote />
             {cd?.dictamen ? (
               <div data-testid="claude-result" className="space-y-3 rounded-xl bg-white p-4 text-sm text-slate-800 shadow-sm ring-1 ring-slate-200">
                 <p>
@@ -606,6 +611,7 @@ function SystemsView({
                 como falla ni como actividad ejecutada; lo mismo con las encuestas de repartidores que no pudieron entrar por esas causas.
               </p>
               <p className="mt-2">Los criterios de salida se fijaron antes de la prueba y no se ajustan después: el veredicto es «Sí» solo si se cumplen todos.</p>
+              <StandardsNote className="mt-2" />
               <p className="mt-2">
                 La usabilidad completa (ISO 9241-11:2018 con ISO/IEC 25010:2023: efectividad, eficiencia, satisfacción y capacidad de interacción) está en la
                 pestaña <Link href="/admin/veredicto?vista=usabilidad" className="font-medium text-[#2F5DA8] hover:underline">Usabilidad</Link>; es informativa.

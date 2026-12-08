@@ -13,6 +13,7 @@ import { loadPlainSummary } from "@/lib/plain-summary";
 import { PrintButton } from "@/components/admin/PrintButton";
 import { ExportButton } from "@/components/admin/ExportButton";
 import { Glossary, UsabilityView } from "@/components/admin/UsabilityView";
+import { StandardsNote, STANDARDS_NOTE } from "@/components/admin/StandardsNote";
 import { computeUsability } from "@/lib/usability";
 
 export const dynamic = "force-dynamic";
@@ -79,6 +80,7 @@ export default async function VerdictReportPage() {
       <header className="border-b border-slate-300 pb-3">
         <h1 className="text-2xl font-semibold">Informe del veredicto · AppHouse QA</h1>
         <p className="text-slate-600">¿Listo para producción? · {viewRound().name} · Generado {fmtDate(v.generatedAt)}</p>
+        <p data-testid="standards-note" role="note" className="mt-2 text-xs text-slate-600"><strong>Sobre las normas citadas.</strong> {STANDARDS_NOTE}</p>
       </header>
 
       <section className="space-y-2">
@@ -211,6 +213,7 @@ export default async function VerdictReportPage() {
 
       <section className="text-xs text-slate-600">
         <h2 className="mb-1 text-base font-semibold text-slate-900">Bases</h2>
+        <StandardsNote className="mb-2" />
         <ul className="list-disc pl-5">{umbralesAprobacion().map((u) => <li key={u.criterio}>{u.criterio}: {u.umbral}</li>)}</ul>
         <ul className="mt-1 list-disc pl-5">{NORMAS.map((n) => <li key={n}>{n}</li>)}</ul>
       </section>
