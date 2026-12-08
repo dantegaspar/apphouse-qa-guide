@@ -419,7 +419,7 @@
       "when": "Bloque 1 · Preparación, después de E02.",
       "where": "**REPARTO › Repartidores**",
       "warnings": [
-        "Da de alta **un repartidor de prueba con datos de prueba**: no uses los datos de una persona real. Por ejemplo: **Prueba Repartidor**, correo **prueba.repartidor@ejemplo.com**, teléfono **5500000000**."
+        "Registra **solo un repartidor**, de prueba y **con datos de prueba**: no uses los datos de una persona real. Por ejemplo: **Prueba Repartidor**, correo **prueba.repartidor@ejemplo.com**, teléfono **5500000000**."
       ],
       "goal": "Que el repartidor de prueba quede registrado y reciba su acceso por correo.",
       "steps": [
@@ -457,7 +457,7 @@
           "id": "6",
           "text": "Toca **Dar de alta**.",
           "screen": "Formulario del repartidor",
-          "check": "Regresa a la lista y ahí aparece el repartidor de prueba con sus datos."
+          "check": "Regresa a la lista y ahí aparece el repartidor de prueba con sus datos. No registres otro."
         },
         {
           "id": "8",
@@ -473,10 +473,10 @@
       "fields": [
         {
           "id": "ridersCount",
-          "label": "¿Cuántos repartidores de prueba diste de alta?",
+          "label": "¿Cuántos repartidores de prueba diste de alta? (debe ser 1)",
           "type": "number",
           "pattern": "^\\d{1,3}$",
-          "patternHint": "Escribe solo el número, por ejemplo 1.",
+          "patternHint": "Escribe solo el número: 1.",
           "maxLength": 3,
           "required": true
         }
