@@ -1,6 +1,6 @@
 {
   "id": "cliente",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "role": "Cliente final",
   "title": "Manual del Cliente final",
   "subtitle": "Guía de prueba de la app AppHouse",
@@ -37,9 +37,9 @@
       {
         "title": "Cómo va la prueba",
         "items": [
-          "**Bloque 1 · Preparación (1:30 a 2:00 p.m.):** C01 a C03, en orden.",
-          "**Bloque 2 · Operación con pedidos (2:00 a 4:15 p.m.):** C04 a C10. En C05 pagas; el pedido con tarjeta lo sigues en C06 y su recibo lo ves en C07.",
-          "**Bloque 3 · Herramientas nuevas (4:15 a 4:45 p.m.):** C11.",
+          "**Bloque 1 · Preparación (1:30 a 2:00 p.m.):** C01 y C02, en orden.",
+          "**Bloque 2 · Operación con pedidos (2:00 a 4:15 p.m.):** C03 a C06. En C03 pagas; el pedido con tarjeta lo sigues en C04, donde también ves su recibo.",
+          "**Bloque 3 · Herramientas nuevas (4:15 a 4:45 p.m.):** C07.",
           "**Cierre (4:45 a 5:00 p.m.):** revisa que tus pedidos terminaron (entregados o cancelados), contesta la encuesta y toca **Enviar encuesta y terminar**.",
           "Si se acaba el tiempo de un bloque, marca el resultado como esté y sigue con el siguiente."
         ]
@@ -115,25 +115,25 @@
         ],
         "rowActivities": [
           [
-            "C03",
-            "C04"
+            "C02",
+            "C03"
+          ],
+          [
+            "C02"
+          ],
+          [
+            "C02",
+            "C03"
+          ],
+          [
+            "C03"
           ],
           [
             "C03"
           ],
           [
             "C03",
-            "C04"
-          ],
-          [
-            "C05"
-          ],
-          [
-            "C05"
-          ],
-          [
-            "C05",
-            "C10"
+            "C06"
           ]
         ]
       },
@@ -148,17 +148,17 @@
           [
             "1 · Preparación",
             "1:30 a 2:00 p.m.",
-            "C01, C02, C03"
+            "C01, C02"
           ],
           [
             "2 · Operación con pedidos",
             "2:00 a 4:15 p.m.",
-            "C04 a C10"
+            "C03 a C06"
           ],
           [
             "3 · Herramientas nuevas",
             "4:15 a 4:45 p.m.",
-            "C11"
+            "C07"
           ],
           [
             "4 · Cierre",
@@ -196,11 +196,11 @@
     ],
     [
       "Promociones dice «**No tenemos promociones por ahora**».",
-      "Toma una captura y repórtalo en **C03** con **Tuve un problema**: la sucursal debe crear la promoción."
+      "Toma una captura y repórtalo en **C02** con **Tuve un problema**: la sucursal debe crear la promoción."
     ],
     [
       "El envío sale **Gratis**.",
-      "Repórtalo con **Tuve un problema** en C04: la sucursal debe tener tarifa de envío."
+      "Repórtalo con **Tuve un problema** en C03: la sucursal debe tener tarifa de envío."
     ]
   ],
   "activities": [
@@ -284,13 +284,13 @@
     },
     {
       "id": "C02",
-      "title": "Guarda tus direcciones",
+      "title": "Guarda tus direcciones y revisa el menú",
       "priority": "alta",
       "quality": "Adecuación funcional",
-      "estMin": 6,
+      "estMin": 11,
       "when": "Bloque 1 · Preparación, después de C01.",
-      "where": "**Cuenta › Direcciones**",
-      "goal": "Que la dirección quede bien, porque decide la sucursal, el envío y adónde llega el repartidor.",
+      "where": "**Cuenta › Direcciones** · luego Pestañas **Inicio** y **Promociones**",
+      "goal": "Que la dirección quede bien, porque decide la sucursal, el envío y adónde llega el repartidor. Que el precio que ves al elegir sea el que pagas.",
       "steps": [
         {
           "id": "1",
@@ -354,42 +354,22 @@
           "screen": "Editar y borrar",
           "check": "Dice **Aún no llegamos**.",
           "conditional": true
-        }
-      ],
-      "expected": [
-        "Las sugerencias y el mapa coincidieron.",
-        "Pude editar y borrar.",
+        },
         {
-          "text": "Una dirección lejana dice «Aún no llegamos».",
-          "conditional": true
-        }
-      ]
-    },
-    {
-      "id": "C03",
-      "title": "Revisa el menú y las promociones",
-      "priority": "alta",
-      "quality": "Adecuación funcional",
-      "estMin": 5,
-      "when": "Bloque 1 · Preparación, después de C02.",
-      "where": "Pestañas **Inicio** y **Promociones**",
-      "goal": "Que el precio que ves al elegir sea el que pagas.",
-      "steps": [
-        {
-          "id": "1",
+          "id": "11",
           "text": "En la barra de abajo toca **Inicio**. Toca una por una las categorías de arriba: **Tradicionales**, **Especiales**, **Postres** y **Bebidas**.",
           "screen": "Menú",
           "check": "6 productos en total.",
           "dataButton": true
         },
         {
-          "id": "2",
+          "id": "12",
           "text": "Desliza hacia abajo y busca **Ofertas para ti**.",
           "screen": "Menú",
           "check": "**Al pastor** sale con descuento."
         },
         {
-          "id": "3",
+          "id": "13",
           "text": "Toca la categoría **Especiales** y luego el **+** verde de **Al pastor**.",
           "screen": "Producto",
           "image": "/guides/cliente/v11-c03-producto.jpg",
@@ -397,18 +377,18 @@
           "check": "Se abre la página del producto."
         },
         {
-          "id": "4",
+          "id": "14",
           "text": "En **Tamaño** toca **Mediana +$40**. En **Extras** toca **Queso en la orilla**.",
           "screen": "Producto",
           "check": "El botón de abajo dice **Agregar · $179**."
         },
         {
-          "id": "5",
+          "id": "15",
           "text": "No toques **Agregar**: cierra con la **X** de arriba.",
           "screen": "Producto"
         },
         {
-          "id": "6",
+          "id": "16",
           "text": "En la barra de abajo toca **Promociones**.",
           "screen": "Promociones",
           "image": "/guides/cliente/v11-c03-promociones.jpg",
@@ -417,6 +397,12 @@
         }
       ],
       "expected": [
+        "Las sugerencias y el mapa coincidieron.",
+        "Pude editar y borrar.",
+        {
+          "text": "Una dirección lejana dice «Aún no llegamos».",
+          "conditional": true
+        },
         "Los 6 productos aparecen una sola vez.",
         "Los precios coinciden con la tabla.",
         "La promoción se aplica solo al precio base."
@@ -432,17 +418,17 @@
       ]
     },
     {
-      "id": "C04",
-      "title": "Arma tu carrito y revisa la cuenta",
-      "priority": "alta",
+      "id": "C03",
+      "title": "Arma tu carrito y paga con tarjeta y en efectivo",
+      "priority": "critica",
       "quality": "Adecuación funcional",
-      "estMin": 5,
+      "estMin": 15,
       "when": "Bloque 2 · Operación con pedidos (desde las 2:00 p.m.).",
-      "where": "**Ver pedido**",
+      "where": "**Ver pedido** · luego **Ver pedido › Finalizar compra**",
       "warnings": [
         "No toques **Pedir** en la pantalla **Propina**: en esta actividad no se paga."
       ],
-      "goal": "Que la compra por pasos muestre cuentas claras antes de pagar.",
+      "goal": "Que la compra por pasos muestre cuentas claras antes de pagar. Que el pago se explique bien, se rechace la tarjeta mala y se respete el límite en efectivo.",
       "steps": [
         {
           "id": "1",
@@ -482,43 +468,17 @@
           "text": "En **Propina** toca **10 % (1)**.",
           "screen": "Compra por pasos",
           "image": "/guides/cliente/v11-c04-propina.jpg",
-          "caption": "1 = propina · 2 = total · 3 = Pedir (en C04 no tocar)",
+          "caption": "1 = propina · 2 = total · 3 = Pedir (en C03 no tocar)",
           "check": "**Total = productos − descuento + envío + propina.**",
           "warning": "No toques **Pedir (3)**: regresa con la flecha **←** sin pagar."
-        }
-      ],
-      "expected": [
-        "Vi por separado productos, descuento, envío, propina y total.",
-        "Las sumas fueron correctas."
-      ],
-      "fields": [
+        },
         {
-          "id": "totals",
-          "label": "Productos / envío / propina / total",
-          "maxLength": 80,
-          "placeholder": "Ej. $299 / $25 / $32 / $356",
-          "required": true
-        }
-      ]
-    },
-    {
-      "id": "C05",
-      "title": "Paga con tarjeta y en efectivo",
-      "priority": "critica",
-      "quality": "Adecuación funcional",
-      "estMin": 10,
-      "pairWith": "Establecimiento: E07 a E11",
-      "when": "Bloque 2, después de C04.",
-      "where": "**Ver pedido › Finalizar compra**",
-      "goal": "Que el pago se explique bien, se rechace la tarjeta mala y se respete el límite en efectivo.",
-      "steps": [
-        {
-          "id": "1",
+          "id": "8",
           "text": "Toca **Cuenta**, luego **Métodos de pago** y luego **Agregar tarjeta**.",
           "screen": "Tarjeta rechazada"
         },
         {
-          "id": "2",
+          "id": "9",
           "text": "Escribe la tarjeta **4000 0000 0000 0002**, vencimiento **12/30**, código **123** y tu nombre. Toca **Guardar tarjeta**.",
           "screen": "Tarjeta rechazada",
           "image": "/guides/cliente/v11-c05-rechazada.jpg",
@@ -527,34 +487,34 @@
           "dataButton": true
         },
         {
-          "id": "3",
-          "text": "Arma un pedido como en C04 y llega a **Finalizar compra**. En **Método de pago** toca **Cambiar** y agrega la tarjeta **4242 4242 4242 4242** (12/30, 123).",
+          "id": "10",
+          "text": "Arma otro pedido como al inicio de esta actividad y llega a **Finalizar compra**. En **Método de pago** toca **Cambiar** y agrega la tarjeta **4242 4242 4242 4242** (12/30, 123).",
           "screen": "Pagar con tarjeta"
         },
         {
-          "id": "4",
+          "id": "11",
           "text": "Toca **Continuar**, elige la propina y toca el botón para pagar.",
           "screen": "Pagar con tarjeta",
-          "check": "La app confirma tu pedido. Este es el que seguirás en C06."
+          "check": "La app confirma tu pedido. Este es el que seguirás en C04."
         },
         {
-          "id": "5",
+          "id": "12",
           "text": "Arma otro pedido y llega a **Finalizar compra**. En **Método de pago** toca **Cambiar** y elige **Efectivo**.",
           "screen": "Pagar en efectivo"
         },
         {
-          "id": "6",
+          "id": "13",
           "text": "En «¿Con cuánto vas a pagar?» toca **$500**. Toca **Continuar**. En **Propina** elige una opción y toca **Pedir · $… al recibir**.",
           "screen": "Pagar en efectivo",
           "check": "Dice cuánto cambio te llevan y el pedido queda **Recibido**."
         },
         {
-          "id": "7",
+          "id": "14",
           "text": "En **Inicio** toca **Especiales**, luego el **+** de **Árabe**: elige **Grande**, toca **+** hasta que diga **4** y toca **Agregar**.",
           "screen": "Más de $700"
         },
         {
-          "id": "8",
+          "id": "15",
           "text": "Toca **Ver pedido**, luego **Continuar** y **Así está bien**.",
           "screen": "Más de $700",
           "image": "/guides/cliente/v11-c05-efectivo-700.jpg",
@@ -562,18 +522,27 @@
           "check": "En **Finalizar compra** dice que los pedidos de más de $700 se pagan con tarjeta."
         },
         {
-          "id": "9",
+          "id": "16",
           "text": "No pagues. Regresa con la flecha **←** hasta **Tu pedido** y quita las pizzas con el bote rojo.",
           "screen": "Más de $700"
         }
       ],
       "expected": [
+        "Vi por separado productos, descuento, envío, propina y total.",
+        "Las sumas fueron correctas.",
         "La tarjeta rechazada no creó pedido.",
         "La aprobada confirmó el pedido.",
         "El cambio en efectivo fue correcto.",
         "Con más de $700 me pidió pagar con tarjeta."
       ],
       "fields": [
+        {
+          "id": "totals",
+          "label": "Productos / envío / propina / total",
+          "maxLength": 80,
+          "placeholder": "Ej. $299 / $25 / $32 / $356",
+          "required": true
+        },
         {
           "id": "orderCard",
           "label": "Número del pedido con tarjeta",
@@ -588,21 +557,22 @@
           "placeholder": "Ej. 261208-0005",
           "required": true
         }
-      ]
+      ],
+      "pairWith": "Establecimiento: E04 a E07"
     },
     {
-      "id": "C06",
-      "title": "Sigue tu pedido y recíbelo",
+      "id": "C04",
+      "title": "Sigue tu pedido, recíbelo y revisa tu recibo",
       "priority": "critica",
       "quality": "Adecuación funcional",
-      "estMin": 30,
-      "pairWith": "Establecimiento: E08 · Repartidor",
-      "when": "Bloque 2, con el pedido que pagaste con tarjeta en C05.",
-      "where": "**Pedidos** › el pedido pagado con tarjeta",
+      "estMin": 34,
+      "pairWith": "Establecimiento: E05 · Repartidor",
+      "when": "Bloque 2, con el pedido que pagaste con tarjeta en C03.",
+      "where": "**Pedidos** › el pedido pagado con tarjeta · luego **Pedidos** › pedido entregado › **Ver el recibo**",
       "warnings": [
         "No llames al repartidor: va manejando. Usa el chat."
       ],
-      "goal": "Que te avise cada etapa, que puedas escribirle al repartidor y que el código solo aparezca cuando va en camino.",
+      "goal": "Que te avise cada etapa, que puedas escribirle al repartidor y que el código solo aparezca cuando va en camino. Que el recibo diga dónde se entregó y se pueda compartir en PDF.",
       "steps": [
         {
           "id": "1",
@@ -637,13 +607,27 @@
           "text": "Cuando llegue el repartidor, dile tu código de entrega.",
           "screen": "Chat y entrega",
           "check": "El pedido pasa a **Entregado**."
+        },
+        {
+          "id": "6",
+          "text": "En **Pedidos** abre el pedido que acabas de recibir. Toca **Ver el recibo**.",
+          "screen": "Recibo",
+          "check": "En **Entregado en** sale el punto de entrega junto a tu dirección."
+        },
+        {
+          "id": "7",
+          "text": "Toca **Compartir recibo** y ábrelo con la app que te ofrezca el celular.",
+          "screen": "Recibo",
+          "check": "Es un PDF con la marca, los productos y el total correctos."
         }
       ],
       "expected": [
         "Me avisó cada etapa en orden.",
         "El código apareció hasta En camino.",
         "El chat funcionó.",
-        "Se entregó con mi código."
+        "Se entregó con mi código.",
+        "El recibo muestra dónde se entregó.",
+        "El PDF coincide con mi pedido."
       ],
       "fields": [
         {
@@ -653,46 +637,18 @@
           "placeholder": "Ej. 7293",
           "required": true
         }
-      ]
-    },
-    {
-      "id": "C07",
-      "title": "Revisa y comparte tu recibo",
-      "priority": "media",
-      "quality": "Adecuación funcional",
-      "estMin": 4,
-      "isNew": "Nuevo en 1.1.0",
-      "when": "Bloque 2, cuando se entregue tu pedido de C06.",
-      "where": "**Pedidos** › pedido entregado › **Ver el recibo**",
-      "goal": "Que el recibo diga dónde se entregó y se pueda compartir en PDF.",
-      "steps": [
-        {
-          "id": "1",
-          "text": "En **Pedidos** abre el pedido que acabas de recibir. Toca **Ver el recibo**.",
-          "screen": "Recibo",
-          "check": "En **Entregado en** sale el punto de entrega junto a tu dirección."
-        },
-        {
-          "id": "2",
-          "text": "Toca **Compartir recibo** y ábrelo con la app que te ofrezca el celular.",
-          "screen": "Recibo",
-          "check": "Es un PDF con la marca, los productos y el total correctos."
-        }
       ],
-      "expected": [
-        "El recibo muestra dónde se entregó.",
-        "El PDF coincide con mi pedido."
-      ]
+      "isNew": "Nuevo en 1.1.0"
     },
     {
-      "id": "C08",
-      "title": "Pide en otra sucursal",
+      "id": "C05",
+      "title": "Pide en otra sucursal y cierra y abre la app",
       "priority": "media",
-      "quality": "Adecuación funcional",
-      "estMin": 8,
-      "when": "Bloque 2, después de C07.",
-      "where": "**Inicio › Entregar en / Pedir en**",
-      "goal": "Que cada dirección use la sucursal que le corresponde.",
+      "quality": "Adecuación funcional · Fiabilidad",
+      "estMin": 10,
+      "when": "Bloque 2, después de C04.",
+      "where": "**Inicio › Entregar en / Pedir en** · luego **Pedidos** › ese pedido",
+      "goal": "Que cada dirección use la sucursal que le corresponde. Que al volver sigas con tu sesión y el pedido al día.",
       "steps": [
         {
           "id": "1",
@@ -715,13 +671,31 @@
         },
         {
           "id": "4",
-          "text": "Termina el pedido en efectivo como en C05.",
+          "text": "Termina el pedido en efectivo como en C03.",
           "screen": "Pedido",
           "check": "El pedido sale de la sucursal que viste en **Pedir en**."
+        },
+        {
+          "id": "5",
+          "text": "Con ese pedido todavía en curso, abre la lista de apps abiertas del celular (el botón cuadrado o deslizando desde abajo).",
+          "screen": "Cerrar y abrir"
+        },
+        {
+          "id": "6",
+          "text": "Desliza la app **AppHouse** hacia arriba para cerrarla.",
+          "screen": "Cerrar y abrir"
+        },
+        {
+          "id": "7",
+          "text": "Abre otra vez la app desde tu pantalla de inicio.",
+          "screen": "Cerrar y abrir",
+          "check": "Sigues con tu sesión y en **Inicio** el pedido muestra su etapa real."
         }
       ],
       "expected": [
-        "La sucursal correcta en todo el pedido."
+        "La sucursal correcta en todo el pedido.",
+        "Seguí con sesión.",
+        "El estado del pedido era el correcto."
       ],
       "fields": [
         {
@@ -734,44 +708,12 @@
       ]
     },
     {
-      "id": "C09",
-      "title": "Cierra y vuelve a abrir la app",
-      "priority": "media",
-      "quality": "Fiabilidad",
-      "estMin": 2,
-      "when": "Bloque 2, con el pedido de C08 en curso.",
-      "where": "**Pedidos** › el pedido de C08",
-      "goal": "Que al volver sigas con tu sesión y el pedido al día.",
-      "steps": [
-        {
-          "id": "1",
-          "text": "Con el pedido de C08 todavía en curso, abre la lista de apps abiertas del celular (el botón cuadrado o deslizando desde abajo).",
-          "screen": "Cerrar y abrir"
-        },
-        {
-          "id": "2",
-          "text": "Desliza la app **AppHouse** hacia arriba para cerrarla.",
-          "screen": "Cerrar y abrir"
-        },
-        {
-          "id": "3",
-          "text": "Abre otra vez la app desde tu pantalla de inicio.",
-          "screen": "Cerrar y abrir",
-          "check": "Sigues con tu sesión y en **Inicio** el pedido muestra su etapa real."
-        }
-      ],
-      "expected": [
-        "Seguí con sesión.",
-        "El estado del pedido era el correcto."
-      ]
-    },
-    {
-      "id": "C10",
+      "id": "C06",
       "title": "Pasa el pedido máximo",
       "priority": "alta",
       "quality": "Adecuación funcional",
       "estMin": 3,
-      "when": "Bloque 2, después de C09.",
+      "when": "Bloque 2, después de C05.",
       "where": "**Inicio › Ver pedido**",
       "goal": "Que la app avise antes de pagar que el pedido pasa el máximo.",
       "steps": [
@@ -805,7 +747,7 @@
       ]
     },
     {
-      "id": "C11",
+      "id": "C07",
       "title": "Ajusta la app a tu gusto",
       "priority": "baja",
       "quality": "Interacción (usabilidad)",
@@ -996,7 +938,7 @@
       }
     ]
   },
-  "sequentialUntil": "C03",
+  "sequentialUntil": "C02",
   "reportExample": "Ej. Toqué Guardar tarjeta y la pantalla se quedó en blanco.",
   "orderExample": "Ej. 261208-0004"
 }

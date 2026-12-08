@@ -617,7 +617,8 @@ export function computeVerdict(round = viewRoundId()): Verdict {
   // completado. Si el establecimiento no anotó esos folios, se descuentan todos (como antes).
   // Se buscan por CAMPO y no por número de actividad: los manuales cambiaron de numeración (hasta el 7-dic:
   // conteo en E07, rechazo/cancelación en E08 y sin responder en E09; desde el 8-dic: conteo en E08, rechazo
-  // en E09, cancelación en E10 y sin responder en E11).
+  // en E09, cancelación en E10 y sin responder en E11; con actividades juntadas: conteo en E05, rechazo y
+  // cancelación en E06 y sin responder en E07).
   const estRunIds = new Set(validRuns.filter((r) => r.guide_id.startsWith("establecimiento")).map((r) => r.id));
   const normFolio = (v: unknown) => String(v ?? "").split("·")[0].replace(/\s+/g, "").toLowerCase();
   const intentionalFolios = new Map<string, Set<string>>();

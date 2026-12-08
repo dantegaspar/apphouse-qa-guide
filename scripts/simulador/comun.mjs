@@ -275,6 +275,15 @@ export function encuestaBase(g, escenario, textos) {
     improve: azar(textos),
   };
   for (const k of Object.keys(ans)) if (!q[k]) delete ans[k];
+  // El resto de las preguntas obligatorias (escalas, 0–10 y opciones que se agreguen después) se contestan solas.
+  for (const x of g.survey.questions) {
+    if (ans[x.id] !== undefined || !x.required) continue;
+    if (x.type === "scale") {
+      const lo = x.min ?? 1, hi = x.max ?? 5;
+      ans[x.id] = alto ? hi - Math.round(Math.random()) : lo + Math.round((hi - lo) / 2);
+    } else if (x.type === "nps") ans[x.id] = alto ? 9 + Math.round(Math.random()) : 6 + Math.round(Math.random() * 2);
+    else if (x.type === "choice") ans[x.id] = x.options[alto ? 0 : Math.min(1, x.options.length - 1)];
+  }
   return ans;
 }
 

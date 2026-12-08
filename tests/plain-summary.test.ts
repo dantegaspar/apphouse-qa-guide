@@ -36,15 +36,15 @@ describe("resumen ejecutivo en lenguaje llano", () => {
   it("un hallazgo crítico abierto: No, explicado sin códigos, con a quién y a cuántos", () => {
     const { round, cliente } = readyScenario();
     addRun({ guideId: "cliente", name: "Cliente 2" });
-    setActivity(cliente, "C08", "fail");
-    addIssue(cliente, "C08", { severity: "critico", triage: "confirmada" });
+    setActivity(cliente, "C05", "fail");
+    addIssue(cliente, "C05", { severity: "critico", triage: "confirmada" });
     const v = computeVerdict(round);
     const s = buildPlainSummary(v, ["El botón de entregar no respondía."]);
     expect(v.ready).toBe(false);
     expect(s.ready).toBe(false);
     expect(s.why).toBe("Queda 1 problema grave sin resolver, de los que pueden perder pedidos o dinero.");
     const p = s.problems[0];
-    expect(p).toMatchObject({ audience: "clientes", task: PLAIN_TASK.C08, affected: 1, of: 2, severity: "critico" });
+    expect(p).toMatchObject({ audience: "clientes", task: PLAIN_TASK.C05, affected: 1, of: 2, severity: "critico" });
     expect(s.courier.issues).toEqual(["El botón de entregar no respondía."]);
     expect(allText(s)).not.toMatch(CODE);
   });

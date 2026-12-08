@@ -125,6 +125,18 @@ describe("criterio 1: pedidos completados de punta a punta", () => {
     expect(v.orders).toMatchObject({ total: 9, completed: 8, intentional: 1 });
   });
 
+  it("actividades juntadas: conteo en E05 y folios a propósito en E06 y E07", () => {
+    const round = resetDb();
+    addRun({ guideId: "cliente", okActivities: ["C01", "C02", "C03", "C04", "C05", "C06", "C07"] });
+    const est = addRun({ guideId: "establecimiento" });
+    setActivity(est, "E05", "ok", { assignMinutes: "2", ordersDelivered: "9", ordersFailed: "1", failedDetail: "261208-0009: sin repartidor" });
+    setActivity(est, "E06", "ok", { rejectedFolio: "261208-0003 · 14:20", cancelledFolio: "261208-0004 · 14:30" });
+    setActivity(est, "E07", "ok", { folio: "261208-0005", arrivalTime: "14:40", autoRejectTime: "14:45" });
+    const v = computeVerdict(round);
+    expect(v.orders.total).toBe(10);
+    expect(v.orders.completed).toBe(9);
+  });
+
   it("numeración del 8-dic: conteo en E08 y folios a propósito en E09, E10 y E11", () => {
     const { round, est } = readyScenario();
     setActivity(est, "E07", "ok", {});
@@ -210,13 +222,13 @@ describe("criterios por rol", () => {
 
   it("cobertura: si falta un caso crítico por ejecutar, no está listo", () => {
     const round = resetDb();
-    addRun({ guideId: "cliente", okActivities: ["C01", "C02", "C03", "C04", "C06", "C07", "C08", "C09", "C10", "C11", "C12", "C13"] }); // sin C05
+    addRun({ guideId: "cliente", okActivities: ["C01", "C02", "C04", "C05", "C06", "C07"] }); // sin C03 (crítica)
     const est = addRun({ guideId: "establecimiento" });
     setOrders(est, 10, 0);
     const v = computeVerdict(round);
     const cov = v.guides.find((g) => g.guide.id === "cliente")!.criteria.find((c) => c.id === "cobertura")!;
     expect(cov.pass).toBe(false);
-    expect(cov.measured).toContain("C05");
+    expect(cov.measured).toContain("C03");
   });
 
   it("el establecimiento junta panel web y app móvil en la misma muestra", () => {

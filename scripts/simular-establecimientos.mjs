@@ -13,12 +13,12 @@
 import { correr, encuestaBase, leerOpciones, NOMBRES, sello } from "./simulador/comun.mjs";
 
 const FALLAS = [
-  { act: "E02", step: "5", severity: "medio", description: "Al guardar el horario salió «Error 500»; a la segunda sí se guardó.", expected: "Que se guarde a la primera." },
-  { act: "E04-B", step: "B5", severity: "bajo", foto: true, description: "La vista previa de la promoción 2x1 muestra el precio completo.", expected: "Ver el precio con el 2x1." },
-  { act: "E07", step: "4", severity: "medio", foto: true, order: true, description: "Toqué «Marcar listo» y no pasó nada; al recargar el pedido seguía en preparación.", expected: "Que pase a «Listo para recoger»." },
-  { act: "E10", step: "2", severity: "medio", order: true, description: "El pedido estuvo 20 minutos en «Buscando repartidor».", expected: "Asignación en menos de 5 minutos." },
+  { act: "E01", step: "12", severity: "medio", description: "Al guardar el horario salió «Error 500»; a la segunda sí se guardó.", expected: "Que se guarde a la primera." },
+  { act: "E03", step: "8", severity: "bajo", foto: true, description: "La promoción «Al pastor 15 %» quedó guardada pero sin banner.", expected: "Que aparezca Vigente y con su banner." },
+  { act: "E05", step: "3", severity: "medio", foto: true, order: true, description: "Toqué «Marcar listo» y no pasó nada; al recargar el pedido seguía en preparación.", expected: "Que pase a «Listo para recoger»." },
+  { act: "E05", step: "4", severity: "medio", order: true, description: "El pedido estuvo 20 minutos En cola sin repartidor.", expected: "Asignación en menos de 3 minutos." },
 ];
-const AYUDA = { act: "E05", step: "2", description: "Al tocar «Abrir sucursal» sale «No se pudo conectar con el servidor» y sigue cerrada. No puedo seguir.", expected: "Que la sucursal abra." };
+const AYUDA = { act: "E04", step: "2", description: "Al tocar «Abrir sucursal» sale «No se pudo conectar con el servidor» y sigue cerrada. No puedo seguir.", expected: "Que la sucursal abra." };
 
 const MEJORAS = ["Que el botón de listo avise si se guardó.", "Avisar cuando no hay repartidores conectados.", "Todo claro.", "Un sonido más fuerte para pedidos nuevos."];
 const SUCURSALES = ["Sim Centro", "Sim Norte", "Sim Sur", "Sim Oriente", "Sim Poniente", "Sim Valle"];

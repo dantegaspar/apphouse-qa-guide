@@ -21,37 +21,25 @@ export const AUDIENCE_LABEL: Record<Audience, string> = {
 
 /** Qué hace la persona en cada actividad, en palabras de todos los días (sin el código). */
 export const PLAIN_TASK: Record<string, string> = {
-  // Manuales del 8-dic-2026 (AppHouse 1.1.0). Las rondas anteriores usaban otra numeración (C01–C13, E01–E11 con E04-A…D).
+  // Guías con actividades juntadas (Establecimiento E01–E09, Cliente C01–C07). Las rondas anteriores usaban
+  // otra numeración (8-dic: E01–E15 y C01–C11; antes C01–C13 y E01–E11 con E04-A…D), así que en ellas
+  // estos nombres no corresponden a la actividad: compara por campo, no por id.
   C01: "Crear su cuenta y entrar a la app",
-  C02: "Guardar, editar y borrar sus direcciones",
-  C03: "Ver el menú, los precios y las promociones",
-  C04: "Armar el carrito y revisar la cuenta",
-  C05: "Pagar con tarjeta o en efectivo",
-  C06: "Seguir su pedido hasta que llega",
-  C07: "Ver y compartir su recibo",
-  C08: "Pedir en otra sucursal",
-  C09: "Cerrar y volver a abrir la app",
-  C10: "Hacer un pedido que pasa el monto máximo",
-  C11: "Ajustar el estilo de la app",
-  E01: "Entrar al panel o a la app del negocio",
-  E02: "Poner el horario de la sucursal",
-  E03: "Dar de alta a los repartidores",
-  E04: "Revisar el menú y crear una promoción",
-  "E04-A": "Crear el menú",
-  "E04-B": "Crear una promoción",
-  "E04-C": "Poner el costo de envío",
-  "E04-D": "Configurar pagos, montos máximos y horario",
-  E05: "Revisar las reglas de pedidos y pagos",
-  E06: "Abrir la sucursal y recibir el primer pedido",
-  E07: "Recibir y confirmar los pedidos",
-  E08: "Marcar listo y seguir la entrega",
-  E09: "Rechazar un pedido",
-  E10: "Cancelar un pedido confirmado",
-  E11: "Atender pedidos que nadie respondió",
-  E12: "Recibir el aviso de pedido atrasado en cocina",
-  E13: "Confirmar un pedido con el asistente AppHouse AI",
-  E14: "Buscar pedidos",
-  E15: "Hacerle preguntas al asistente AppHouse AI",
+  C02: "Guardar sus direcciones y ver el menú y las promociones",
+  C03: "Armar el carrito y pagar con tarjeta o en efectivo",
+  C04: "Seguir su pedido hasta que llega y ver su recibo",
+  C05: "Pedir en otra sucursal y volver a abrir la app",
+  C06: "Hacer un pedido que pasa el monto máximo",
+  C07: "Ajustar el estilo de la app",
+  E01: "Entrar al panel o a la app y poner el horario",
+  E02: "Dar de alta a los repartidores",
+  E03: "Revisar el menú, crear una promoción y revisar las reglas",
+  E04: "Abrir la sucursal y confirmar los pedidos",
+  E05: "Marcar listo y seguir la entrega",
+  E06: "Rechazar un pedido y cancelar otro",
+  E07: "Atender pedidos sin responder y atrasados en cocina",
+  E08: "Confirmar un pedido con el asistente AppHouse AI",
+  E09: "Buscar pedidos y hacerle preguntas al asistente AppHouse AI",
 };
 
 /** Qué tan grave es un problema, sin la jerga de severidades. */

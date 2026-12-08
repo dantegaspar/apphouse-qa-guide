@@ -430,7 +430,7 @@ function SystemsView({
               <table className="w-full text-sm">
                 <tbody>
                   <tr className="border-b border-slate-100"><td className={`${TH} text-slate-600`}>Participantes que operaron (clientes / establecimientos)</td><td className={`${TH} font-medium`}>{v.participants.clientes} / {v.participants.establecimientos}</td></tr>
-                  <tr className="border-b border-slate-100"><td className={`${TH} text-slate-600`}>Pedidos anotados en E07 (sin contar rechazos y cancelaciones a propósito)</td><td className={`${TH} font-medium`}>{v.orders.total} (+{v.orders.intentional} rechazados o cancelados)</td></tr>
+                  <tr className="border-b border-slate-100"><td className={`${TH} text-slate-600`}>Pedidos anotados en el conteo del establecimiento (sin contar rechazos y cancelaciones a propósito)</td><td className={`${TH} font-medium`}>{v.orders.total} (+{v.orders.intentional} rechazados o cancelados)</td></tr>
                   <tr className="border-b border-slate-100"><td className={`${TH} text-slate-600`}>Pedidos completados de punta a punta</td><td className={`${TH} font-medium`}>{pct(v.orders.rate)}</td></tr>
                   {v.orders.failures.length > 0 && (
                     <tr className="border-b border-slate-100 align-top">
