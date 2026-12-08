@@ -5,6 +5,7 @@ import { GUIDES } from "./guides";
 import { answerOf, loadCourier } from "./courier-data";
 import { COURIER_LEGACY_QUESTIONS, COURIER_QUESTIONS } from "./courier";
 import { parseRec } from "./admin-data";
+import { SEQ } from "./guide-utils";
 import { BUG_TYPES, LEGACY_SEVERITY, PRIORITIES, SEVERITIES, TRIAGE, type BugType, type Guide, type OrderRow, type Priority, type Severity } from "./types";
 
 /**
@@ -128,6 +129,8 @@ export type CaseStat = {
   medianMin: number | null;
   slow: boolean;
   openDefects: Record<Severity, number>;
+  /** Facilidad por actividad (SEQ 1–7) de quienes la contestaron al cerrar la actividad (solo guías con `seq`). */
+  seq: { n: number; avg: number | null };
   /** Marcaron «Todo salió bien» (resultado ok, sin tomar en cuenta la revisión de fallas). */
   allOk: number;
   okRate: number | null;
@@ -210,6 +213,9 @@ export const OPINION_SCALES: Record<string, [number, number]> = {
   seguirPedidos: [1, 5],
   configurar: [1, 5],
   recomienda: [0, 10],
+  // UMUX-Lite por pregunta (para la tabla ISO/IEC 25010 de la sección Usabilidad)
+  umux1: [1, 7],
+  umux2: [1, 7],
 };
 export function opinionOf(answers: Record<string, unknown>[]): OpinionStat {
   const scales: Record<string, AvgStat> = {};
@@ -231,6 +237,8 @@ export type GuideVerdict = {
   cases: CaseStat[];
   survey: { n: number; umux: number | null; sus: number | null; ci: [number, number] | null; opinion: OpinionStat };
   criteria: Criterion[];
+  /** Bugs del desarrollo de esta guía por tipo (sin revisar, confirmados o corregidos), para la sección Usabilidad. */
+  devBugs: Partial<Record<BugType | "", number>>;
 };
 
 export type Verdict = {
@@ -366,6 +374,7 @@ export function computeVerdict(round = viewRoundId()): Verdict {
       }).length;
     const finished = roleRuns.length;
     const gIssues = issues.filter((i) => allIds.has(i.run_id));
+    const devBugs: Partial<Record<BugType | "", number>> = {};
 
     for (const i of gIssues) {
       const a = g.activities.find((x) => x.id === i.activity_id);
@@ -380,6 +389,7 @@ export function computeVerdict(round = viewRoundId()): Verdict {
           bugTypeMap.set(t, row);
         }
         row.total++;
+        devBugs[t] = (devBugs[t] ?? 0) + 1;
         if (open) row.open++;
         row.bySeverity[sev]++;
         row.examples.push({ id: i.id, activityId: i.activity_id, description: i.description, severity: sev, open, runId: i.run_id });
@@ -415,7 +425,10 @@ export function computeVerdict(round = viewRoundId()): Verdict {
       });
       let passed = 0, passedWithNotes = 0, failed = 0, blocked = 0, allOk = 0;
       const mins: number[] = [];
+      const seqVals: number[] = [];
       for (const r of rows) {
+        const sv = Number(parseRec(r.fields)[SEQ.field]);
+        if (Number.isFinite(sv) && sv >= SEQ.min && sv <= SEQ.max) seqVals.push(sv);
         if (r.result === "blocked") blocked++;
         else if (r.result === "ok") {
           passed++;
@@ -459,6 +472,7 @@ export function computeVerdict(round = viewRoundId()): Verdict {
         medianMin: med,
         slow: med !== null && !!a.estMin && med > a.estMin * T.slowFactor,
         openDefects,
+        seq: { n: seqVals.length, avg: seqVals.length ? seqVals.reduce((x, y) => x + y, 0) / seqVals.length : null },
         allOk,
         okRate: executed ? allOk / executed : null,
         meets: executed ? allOk / executed >= T.activityOk && openDefects.critico === 0 : null,
@@ -537,6 +551,7 @@ export function computeVerdict(round = viewRoundId()): Verdict {
       cases,
       survey: { n: nS, umux: meanRaw, sus: meanSus, ci: susCi, opinion },
       criteria,
+      devBugs,
     };
   });
 

@@ -11,6 +11,8 @@ import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import ClaudeDictamenButton from "@/components/admin/ClaudeDictamenButton";
 import { PlainSummaryView } from "@/components/admin/PlainSummary";
 import { ComparativaView } from "@/components/admin/ComparativaView";
+import { Glossary, UsabilityView } from "@/components/admin/UsabilityView";
+import { computeUsability } from "@/lib/usability";
 import { loadPlainSummary } from "@/lib/plain-summary";
 import type { ActivityRow, Verdict } from "@/lib/verdict";
 import { dictamenGate, latestDictamen, NORMAS, umbralesAprobacion } from "@/lib/claude-dictamen";
@@ -139,7 +141,8 @@ export default async function VerdictPage({ searchParams }: { searchParams: Prom
   const { vista, antes, ahora } = await searchParams;
   const sistemas = vista === "sistemas";
   const comparativa = vista === "comparativa";
-  const tab = sistemas ? "sistemas" : comparativa ? "comparativa" : "";
+  const usabilidad = vista === "usabilidad";
+  const tab = sistemas ? "sistemas" : comparativa ? "comparativa" : usabilidad ? "usabilidad" : "";
   const v = computeVerdict();
   const cd = latestDictamen();
   const gate = dictamenGate();
@@ -170,6 +173,7 @@ export default async function VerdictPage({ searchParams }: { searchParams: Prom
           [
             ["", "Resumen", "Para todo el personal"],
             ["sistemas", "Para Sistemas", "Detalle técnico"],
+            ["usabilidad", "Usabilidad", "ISO 9241-11 y 25010"],
             ["comparativa", "Comparativa", "Entre dos encuestas"],
           ] as const
         ).map(([id, label, hint]) => {
@@ -191,6 +195,11 @@ export default async function VerdictPage({ searchParams }: { searchParams: Prom
 
       {comparativa ? (
         <ComparativaView antes={antes} ahora={ahora} />
+      ) : usabilidad ? (
+        <>
+          <UsabilityView u={computeUsability(v)} />
+          <Glossary />
+        </>
       ) : !sistemas ? (
         gate.needed ? (
           <section data-testid="summary-pending" className="rounded-2xl bg-slate-50 p-6 text-slate-700 ring-1 ring-slate-200">
@@ -212,6 +221,7 @@ export default async function VerdictPage({ searchParams }: { searchParams: Prom
               </p>
             )}
             <PlainSummaryView s={loadPlainSummary(v)} sistemasHref="/admin/veredicto?vista=sistemas#sys-actividades" />
+            <Glossary />
           </>
         )
       ) : (
@@ -596,8 +606,13 @@ function SystemsView({
                 como falla ni como actividad ejecutada; lo mismo con las encuestas de repartidores que no pudieron entrar por esas causas.
               </p>
               <p className="mt-2">Los criterios de salida se fijaron antes de la prueba y no se ajustan después: el veredicto es «Sí» solo si se cumplen todos.</p>
+              <p className="mt-2">
+                La usabilidad completa (ISO 9241-11:2018 con ISO/IEC 25010:2023: efectividad, eficiencia, satisfacción y capacidad de interacción) está en la
+                pestaña <Link href="/admin/veredicto?vista=usabilidad" className="font-medium text-[#2F5DA8] hover:underline">Usabilidad</Link>; es informativa.
+              </p>
             </details>
           </section>
+          <Glossary />
         </>
       )}
     </div>
