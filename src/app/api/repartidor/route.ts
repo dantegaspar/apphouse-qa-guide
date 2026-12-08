@@ -16,7 +16,7 @@ import {
   idError,
   isPlainObject,
   objectError,
-  phoneError,
+  courierPhoneError,
   text,
   type FieldErrors,
 } from "@/lib/validate";
@@ -30,7 +30,7 @@ const TOKEN_RE = /^[A-Za-z0-9_-]{20,200}$/;
  * Si la encuesta ya existe pero es de una ronda anterior, responde 409 con `code: "round_closed"`.
  *
  * Reglas: id (8–64, letras/números/-/_) y token (20–200) del navegador; nombre 2–80; teléfono
- * opcional (números, espacios, + o -, 8–20); email obligatorio (correo con el que entró a la app);
+ * obligatorio (números, espacios, + o -, 8–20); email obligatorio (correo con el que entró a la app);
  * answers: las preguntas de COURIER_FORM (courierAnswersCheck: caritas 1–5, opciones, 0–10 y textos
  * opcionales; sin pedidos, las de pedidos quedan como "na") y sin llaves desconocidas; comment ≤2000
  * (encuestas anteriores); issues ≤30, cada uno con id válido (sin repetir) y
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
     ["token", typeof body.token === "string" && TOKEN_RE.test(body.token) ? null : "La clave de la encuesta no es válida."],
     ["name", courierNameError(body.name)],
     ["email", courierEmailError(body.email)],
-    ["phone", phoneError(body.phone)],
+    ["phone", courierPhoneError(body.phone)],
     ["comment", courierCommentError(body.comment)],
     ["device", objectError(body.device, { maxKeys: 30, maxString: 500, maxBytes: 8 * 1024, label: "los datos del celular" })],
   ]);

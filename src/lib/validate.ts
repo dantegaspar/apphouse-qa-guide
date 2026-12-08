@@ -8,7 +8,7 @@
  */
 import type { FieldDef, SurveyQuestion } from "./types";
 import { daysError, folioTimeError, timeError, timeRangeError } from "./time-fields";
-import { COURIER_ANSWER_IDS, COURIER_FORM, COURIER_NA, COURIER_RATING, itemId, itemNeedsOrders, noOrders, type CourierAnswer } from "./courier";
+import { COURIER_ANSWER_IDS, COURIER_FORM, COURIER_NA, COURIER_RATING, courierAsk, detailKey, itemId, itemNeedsOrders, noOrders, type CourierAnswer } from "./courier";
 
 export type FieldErrors = Record<string, string>;
 
@@ -330,12 +330,14 @@ export const COURIER_RULES = {
   comment: { max: 2000 },
   issue: { min: 3, max: 1000 },
   text: { max: 1000 },
+  detail: { min: 3, max: 500 },
   maxIssues: 30,
 } as const;
 
 export const courierNameError = (v: unknown) => textError(v, { ...COURIER_RULES.name, required: true, label: "tu nombre" });
 export const courierCommentError = (v: unknown) => textError(v, { ...COURIER_RULES.comment, label: "tu comentario" });
 export const courierIssueError = (v: unknown) => textError(v, { ...COURIER_RULES.issue, required: true, label: "qué pasó" });
+export const courierPhoneError = (v: unknown) => phoneError(v, { required: true });
 export const courierEmailError = (v: unknown) => emailError(v, { required: true, label: "el correo con el que entraste a la app" });
 /** Carita 1–5; con `allowNa`, también «no aplica» (COURIER_NA). */
 export const courierAnswerError = (v: unknown, allowNa = false): string | null =>
@@ -374,6 +376,14 @@ export function courierAnswersCheck(raw: Record<string, unknown>, strict = false
     }
     if (e) errors[`answers.${id}`] = e;
     else clean[id] = v as CourierAnswer;
+    // Respuesta negativa: «¿por qué?» obligatorio
+    const ask = e ? null : courierAsk(id, v);
+    if (ask) {
+      const k = detailKey(id);
+      const de = textError(raw[k], { ...COURIER_RULES.detail, required: true, label: "por qué" });
+      if (de) errors[`answers.${k}`] = de;
+      else clean[k] = (raw[k] as string).trim();
+    }
   }
   return { errors, clean };
 }

@@ -3,7 +3,7 @@ import { getGuide, GUIDES } from "@/lib/guides";
 import {
   checkValue, deviceSummary, flatten, guideTitle, HELP_STATUS, loadAll, parseRec, resultLabel, runStatusLabel,
 } from "@/lib/admin-data";
-import { COURIER_CHOICES, COURIER_LEGACY_QUESTIONS, COURIER_ORDERS, COURIER_QUESTIONS, COURIER_RATING, COURIER_TEXTS } from "@/lib/courier";
+import { COURIER_ASKING, COURIER_CHOICES, COURIER_LEGACY_QUESTIONS, detailKey, COURIER_ORDERS, COURIER_QUESTIONS, COURIER_RATING, COURIER_TEXTS } from "@/lib/courier";
 import { answerOf, choiceLabel, isCourierNa, loadCourier, ratingOf } from "@/lib/courier-data";
 import { insightsExport } from "@/lib/insights";
 import { computeVerdict } from "@/lib/verdict";
@@ -30,7 +30,8 @@ function buildCourierExport(kind: "courier" | "courier_issues", origin: string):
       "encuesta", "nombre", "correo", "teléfono", "dispositivo", "ip",
       ...choices.map((q) => q.label),
       ...scales.flatMap((q) => [q.label, `${q.short} (respuesta)`]),
-      "promedio", COURIER_RATING.short, ...COURIER_TEXTS.map((q) => q.label), "comentario", "problemas", "fotos", "creado", "actualizada",
+      "promedio", COURIER_RATING.short, ...COURIER_TEXTS.map((q) => q.label),
+      ...COURIER_ASKING.map((id) => `${[...choices, COURIER_RATING].find((q) => q.id === id)?.short ?? id} · por qué`), "comentario", "problemas", "fotos", "creado", "actualizada",
     ];
     const rows = feedback.map((f) => {
       const ans = parseRec(f.answers);
@@ -48,6 +49,7 @@ function buildCourierExport(kind: "courier" | "courier_issues", origin: string):
         nums.length ? Math.round((nums.reduce((a, b) => a + b, 0) / nums.length) * 10) / 10 : null,
         ratingOf(ans),
         ...COURIER_TEXTS.map((q) => (typeof ans[q.id] === "string" ? (ans[q.id] as string) : "")),
+        ...COURIER_ASKING.map((id) => (typeof ans[detailKey(id)] === "string" ? (ans[detailKey(id)] as string) : "")),
         f.comment, issues.filter((i) => i.feedback_id === f.id).length, fileUrls((a) => a.feedback_id === f.id),
         f.created_at, f.updated_at,
       ];
