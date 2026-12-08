@@ -286,15 +286,16 @@
         },
         {
           "id": "4",
-          "text": "Borra la contraseña, escribe la correcta y toca **Ingresar**.",
+          "text": "Borra la contraseña y escribe la **contraseña temporal** que te llegó por correo. Toca **Ingresar**.",
           "screen": "Iniciar sesión",
-          "check": "Entras a la app. Si te pide una contraseña nueva, no te deja abrir Pedidos hasta que la cambies."
+          "check": "Te pide cambiar la contraseña temporal por una nueva y no te deja abrir Pedidos hasta que la cambies. (Si ya la habías cambiado antes, escribe la tuya y entras a la app.)"
         },
         {
           "id": "5",
-          "text": "**Si te pide una contraseña nueva:** escríbela dos veces (la que tú quieras y que recuerdes) y toca el botón para guardarla.",
+          "text": "**Cambia la contraseña temporal:** escribe dos veces la contraseña nueva que tú elijas (y que recuerdes) y toca el botón para guardarla.",
           "screen": "Iniciar sesión",
-          "conditional": true
+          "conditional": true,
+          "check": "Se guarda la contraseña nueva y entras a la app."
         },
         {
           "id": "6",
@@ -315,7 +316,7 @@
       ],
       "expected": [
         "Con la contraseña equivocada no entré y me explicó por qué.",
-        "Con la correcta vi el Inicio de mi sucursal.",
+        "Con la contraseña temporal me pidió cambiarla por una mía y, al guardarla, vi el Inicio de mi sucursal.",
         "La pantalla no se movió ni tembló mientras escribía."
       ],
       "fields": [
