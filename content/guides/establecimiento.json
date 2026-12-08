@@ -412,16 +412,16 @@
     },
     {
       "id": "E03",
-      "title": "Da de alta a tus repartidores",
+      "title": "Da de alta un repartidor de prueba",
       "priority": "alta",
       "quality": "Adecuación funcional",
       "estMin": 6,
       "when": "Bloque 1 · Preparación, después de E02.",
       "where": "**REPARTO › Repartidores**",
       "warnings": [
-        "Usa los datos de repartidores que te dio Mesa de control."
+        "Da de alta **un repartidor de prueba con datos de prueba**: no uses los datos de una persona real. Por ejemplo: **Prueba Repartidor**, correo **prueba.repartidor@ejemplo.com**, teléfono **5500000000**."
       ],
-      "goal": "Que cada repartidor quede registrado y reciba su acceso por correo.",
+      "goal": "Que el repartidor de prueba quede registrado y reciba su acceso por correo.",
       "steps": [
         {
           "id": "1",
@@ -445,44 +445,38 @@
         },
         {
           "id": "4",
-          "text": "Escribe el **Nombre** y el **Apellido paterno** del repartidor que te dio Mesa de control (el materno es opcional).",
+          "text": "Escribe el **Nombre** y el **Apellido paterno** del repartidor de prueba (por ejemplo, **Prueba** y **Repartidor**; el materno es opcional).",
           "screen": "Formulario del repartidor"
         },
         {
           "id": "5",
-          "text": "Escribe el **Correo** del repartidor (como nombre@dominio.com). Deja **52** en **Código del país** y escribe el **Teléfono** a 10 dígitos, sin espacios.",
+          "text": "Escribe un **Correo** de prueba (por ejemplo, **prueba.repartidor@ejemplo.com**). Deja **52** en **Código del país** y escribe un **Teléfono** de prueba a 10 dígitos, sin espacios (por ejemplo, **5500000000**).",
           "screen": "Formulario del repartidor"
         },
         {
           "id": "6",
           "text": "Toca **Dar de alta**.",
           "screen": "Formulario del repartidor",
-          "check": "Regresa a la lista y ahí aparece el repartidor con sus datos."
-        },
-        {
-          "id": "7",
-          "text": "Repite los pasos 2 a 6 con cada repartidor de tu lista.",
-          "screen": "Lista de repartidores",
-          "conditional": true
+          "check": "Regresa a la lista y ahí aparece el repartidor de prueba con sus datos."
         },
         {
           "id": "8",
           "text": "Arriba de la lista, mira los números **Activos** y **Disponibles ahora**.",
           "screen": "Lista de repartidores",
-          "check": "**Activos** = repartidores dados de alta. **Disponibles** sube cuando se conectan a su app."
+          "check": "**Activos** incluye al repartidor de prueba que diste de alta."
         }
       ],
       "expected": [
         "Con datos vacíos no me dejó guardar y marcó lo que faltaba.",
-        "Cada repartidor aparece con sus datos correctos."
+        "El repartidor de prueba aparece en la lista con sus datos correctos."
       ],
       "fields": [
         {
           "id": "ridersCount",
-          "label": "¿Cuántos repartidores diste de alta?",
+          "label": "¿Cuántos repartidores de prueba diste de alta?",
           "type": "number",
           "pattern": "^\\d{1,3}$",
-          "patternHint": "Escribe solo el número, por ejemplo 2.",
+          "patternHint": "Escribe solo el número, por ejemplo 1.",
           "maxLength": 3,
           "required": true
         }
@@ -1076,7 +1070,6 @@
       "priority": "media",
       "quality": "Adecuación funcional",
       "estMin": 40,
-      "isNew": "Nuevo en 1.1.0",
       "when": "Pedido 6.º (Bloque 2). Tarda unos 40 minutos: empiézala con el 6.º pedido y sigue con lo demás.",
       "where": "Pedidos y la campana · **Inicio › Actividad reciente**",
       "goal": "Que el sistema avise cuando un pedido rebasa su tiempo de preparación.",
@@ -1145,7 +1138,6 @@
       "priority": "alta",
       "quality": "Seguridad",
       "estMin": 5,
-      "isNew": "Nuevo en 1.1.0",
       "pairWith": "Cliente: C06",
       "when": "Pedido 7.º (Bloque 2).",
       "where": "Botón redondo de **AppHouse AI**",
@@ -1213,7 +1205,6 @@
       "priority": "media",
       "quality": "Adecuación funcional",
       "estMin": 5,
-      "isNew": "Nuevo en 1.1.0",
       "when": "Bloque 3 · Herramientas nuevas (4:15 a 4:45 p.m.).",
       "where": "**PEDIDOS › Pedidos de hoy** › buscador",
       "goal": "Que encuentres un pedido en segundos con el número, el nombre o el teléfono del cliente.",
@@ -1279,7 +1270,6 @@
       "priority": "media",
       "quality": "Adecuación funcional",
       "estMin": 5,
-      "isNew": "Nuevo en 1.1.0",
       "when": "Bloque 3 · Herramientas nuevas, después de E14.",
       "where": "Botón redondo de **AppHouse AI**",
       "warnings": [
