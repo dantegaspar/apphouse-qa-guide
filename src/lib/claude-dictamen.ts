@@ -302,7 +302,8 @@ Reglas:
 - Los datos ya vienen filtrados: solo pruebas completas, sin problemas de logística, y sin errores de servidor ni de testers.
 - El veredicto es "Sí" solo si se cumplen TODOS los criterios de salida que deciden. Los marcados «informativo (no decide)» no cuentan para el veredicto. Si alguno de los que deciden no se cumple, es "No".
 - En "criterios" revisa cada criterio de salida recibido, uno por uno, con un comentario corto.
-- En "justificacion29119" explica en 3–5 frases cómo se aplicó la norma (criterios de salida fijos, evaluación, informe).
+- En "justificacion29119" explica en 3–5 frases cómo se tomó la norma como referencia (criterios de salida fijos, evaluación, informe).
+- Las normas (ISO, IEC, IEEE) se usan como referencia para medir, no como implementación formal ni certificación: el equipo no está acreditado. Nunca escribas que la app «cumple», «está certificada» o «conforme a» una norma; di que se midió «con base en» o «tomando como referencia» la norma.
 - En "erroresPorOrigen" resume en una frase cada origen: desarrollo, servidor, logística y tester.
 - En "recomendaciones" da de 3 a 6 acciones concretas para el equipo de desarrollo, priorizadas.
 - SIEMPRE cita las bases: en "normasCitadas" copia cada norma con su versión de "normasYVersiones"; en "umbralesCitados" copia cada criterio con su porcentaje o umbral de aprobación de "umbralesDeAprobacion". En cada comentario de "criterios" menciona la medición y el umbral (por ejemplo «92 % frente a ≥ 90 %»), y en "resumen" y "justificacion29119" nombra las normas con su año.

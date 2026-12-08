@@ -60,3 +60,12 @@ describe("sección Usabilidad (ISO 9241-11 + ISO/IEC 25010)", () => {
     expect(GLOSSARY.find((g) => g.term === "SUS")?.meaning).toMatch(/System Usability Scale/);
   });
 });
+
+describe("aviso sobre normas", () => {
+  it("dice que se toman como referencia y que no hay acreditación", async () => {
+    const { STANDARDS_NOTE } = await import("@/components/admin/StandardsNote");
+    expect(STANDARDS_NOTE).toMatch(/referencia/);
+    expect(STANDARDS_NOTE).toMatch(/acreditaci/);
+    expect(STANDARDS_NOTE).toMatch(/no es una implementación formal/i);
+  });
+});

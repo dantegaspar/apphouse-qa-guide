@@ -8,6 +8,7 @@ import {
   type UsabilityGroup,
   type UsabilityRating,
 } from "@/lib/usability";
+import { StandardsNote } from "@/components/admin/StandardsNote";
 
 /**
  * Sección «Usabilidad» (componente de servidor): resumen sencillo, metodología, «¿Cómo medimos eso?» y
@@ -118,6 +119,7 @@ export function UsabilityView({ u, print = false }: { u: Usability; print?: bool
           No se agregaron preguntas: se usan las de las encuestas y los resultados de las actividades. Público: clientes, establecimientos y
           repartidores de la prueba; contexto: pedidos reales en la sucursal de pruebas.
         </p>
+        <StandardsNote />
       </section>
 
       {/* 3. ¿Cómo medimos eso? */}
