@@ -623,7 +623,7 @@ export default function GuideApp({
                 : isBlocked
                   ? "En pausa"
                   : n > 0
-                    ? `${n}/${a.steps.length} pasos`
+                    ? "En curso"
                     : ended
                       ? "No realizada"
                       : "Pendiente";
@@ -986,7 +986,7 @@ function Sidebar({
                       ) : paused ? (
                         <span className="font-medium text-rose-600">En pausa</span>
                       ) : open ? (
-                        n > 0 ? `En curso · ${n}/${a.steps.length} pasos` : `${isCurrent ? "Siguiente" : "Abierta"} · ${a.steps.length} pasos`
+                        n > 0 ? "En curso" : isCurrent ? "Siguiente" : "Abierta"
                       ) : (
                         state.ended ? "No realizada" : "🔒 Todavía no toca"
                       )}
@@ -1253,7 +1253,7 @@ function Identify({
             <li className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
               <div className="text-xl" aria-hidden="true">🧭</div>
               <div className="mt-1 font-semibold text-slate-800">{guide.activities.length} actividades en orden</div>
-              Cada una con sus pasos y capturas del panel.
+              Cada una con sus capturas del panel.
             </li>
             <li className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
               <div className="text-xl" aria-hidden="true">🖥️</div>
@@ -1526,8 +1526,6 @@ function Summary({
       <motion.ul {...staggerList()} className="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
         {guide.activities.map((a) => {
           const st = state.activities[a.id] ?? emptyActivity();
-          const ok = a.steps.filter((s) => state.steps[stepKey(a.id, s.id)] === "ok").length;
-          const fail = a.steps.filter((s) => state.steps[stepKey(a.id, s.id)] === "fail").length;
           const nIssues = state.issues.filter((i) => i.activityId === a.id && i.kind === "issue").length;
           return (
             <motion.li key={a.id} {...staggerItem(reduce)}>
@@ -1537,10 +1535,7 @@ function Summary({
                 <span className="flex-1">
                   <span className="block font-medium">{st.done && st.result ? ACTIVITY_RESULTS[st.result] : state.ended ? "No realizada" : "Pendiente"}</span>
                   <span className="text-xs text-slate-600">
-                    {st.result === "skipped" || st.result === "blocked"
-                      ? `${ok + fail} de ${a.steps.length} pasos vistos`
-                      : `✓ ${ok} logrados · ✗ ${fail} de ${a.steps.length} pasos`}
-                    {nIssues ? ` · ${nIssues} reporte(s)` : ""}
+                    {nIssues ? `${nIssues} reporte(s)` : ""}
                   </span>
                 </span>
                 {st.done && <span className="text-emerald-700" aria-label="Guardada">✓</span>}
