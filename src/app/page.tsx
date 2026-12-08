@@ -22,7 +22,7 @@ export default function Home() {
               <div className="text-xs font-semibold uppercase tracking-wide text-teal-ink">{g.role}</div>
               <div className="mt-1 text-lg font-semibold">{g.title}</div>
               <div className="mt-1 text-sm text-slate-700">
-                {g.activities.length} actividades · {g.activities.reduce((n, a) => n + a.steps.length, 0)} pasos
+                {g.activities.length} actividades
               </div>
             </Link>
           </li>
